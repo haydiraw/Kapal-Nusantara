@@ -1396,9 +1396,11 @@ function panelSVG(nama, uang, bank) {
 }
 
 const portEl = $('port');
+portEl.addEventListener('pointerleave', () => { if (!SENTUH) portEl.querySelectorAll('.label-bgn').forEach(l => { l.style.opacity = 0; }); });
 portEl.addEventListener('pointermove', e => {
   const b = e.target.closest('.bangunan');
-  if (!b || !inPort) { tip.style.display = 'none'; return; }
+  if (!SENTUH) portEl.querySelectorAll('.label-bgn').forEach(l => { l.style.opacity = b && b._label === l && inPort ? 1 : 0; });
+  if (!b || !inPort || b._label) { tip.style.display = 'none'; return; }
   const r = stage.getBoundingClientRect();
   tip.textContent = b.dataset.nama; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top - 8) + 'px'; tip.style.display = 'block';
 });
@@ -2044,10 +2046,9 @@ function pasangTekstur(root) {
   }
   teksJadwal();
 }
-// Di layar sentuh tidak ada hover, jadi nama bangunan ditampilkan tetap di atas bangunannya
+// Nama bangunan ditampilkan di atas bangunannya: tetap terlihat di layar sentuh, dan muncul saat kursor diarahkan di desktop
 const SENTUH = matchMedia('(hover: none), (pointer: coarse)').matches;
 function labelBangunan(port) {
-  if (!SENTUH) return;
   for (const g of port.querySelectorAll('.bangunan')) {
     let b; try { b = g.getBBox(); } catch (e) { continue; }
     if (!b.width) continue;
@@ -2063,7 +2064,7 @@ function labelBangunan(port) {
     t.setAttribute('class', 'label-bgn'); t.setAttribute('x', (x0 + x1) / 2); t.setAttribute('y', y0 - 12);
     t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '36'); t.setAttribute('font-weight', 'bold');
     t.setAttribute('fill', '#2b1d0e'); t.setAttribute('stroke', '#efe3c2'); t.setAttribute('stroke-width', '9'); t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke-linejoin', 'round');
-    t.textContent = g.dataset.nama; root.appendChild(t);
+    t.textContent = g.dataset.nama; if (!SENTUH) t.style.opacity = 0; t.style.transition = 'opacity .15s'; g._label = t; root.appendChild(t);
   }
 }
 function enterPort() {
