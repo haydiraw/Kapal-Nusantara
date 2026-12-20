@@ -31,3 +31,13 @@
 #peta .cincin{transform-box:fill-box;transform-origin:50% 50%;animation:cincinBuka 1.6s ease-out .8s both}
 @keyframes cincinBuka{from{transform:scale(.8);opacity:1}to{transform:scale(4.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){#peta .gembok.buka,#peta .cincin{animation:none}}
+/* Panah panduan pemula */
+.panah-panduan{position:absolute;z-index:20;display:none;pointer-events:none;filter:drop-shadow(0 .25cqw .3cqw #0008)}
+.panah-panduan svg{width:100%;height:100%;display:block}
+.panah-panduan.bawah svg{animation:panahBawah .9s ease-in-out infinite}
+.panah-panduan.kiri svg{transform:rotate(90deg);animation:panahKiri .9s ease-in-out infinite}
+@keyframes panahBawah{50%{transform:translateY(25%)}}
+.panah-panduan.kanan svg{transform:rotate(-90deg);animation:panahKanan .9s ease-in-out infinite}
+@keyframes panahKanan{0%,100%{transform:rotate(-90deg) translateY(0)}50%{transform:rotate(-90deg) translateY(25%)}}
+@keyframes panahKiri{0%,100%{transform:rotate(90deg) translateY(0)}50%{transform:rotate(90deg) translateY(25%)}}
+@media (prefers-reduced-motion:reduce){.panah-panduan svg{animation:none}}

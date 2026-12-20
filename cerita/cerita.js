@@ -410,13 +410,13 @@ function muatUlangPanel() { const pu = document.getElementById('pn-uang'); if (p
 function mulaiCerita(nama) {
   for (const k of Object.keys(st)) delete st[k];
   Object.assign(st, { port: 'gresik', week: 1, log: [], nama: nama || 'Hasyim', uang: 1500, bank: 0, tugas: [], muatan: {}, modal: {}, dagang: [], perlengkapan: [], dikenal: AWAL.slice(), kapal: [kapalAwalAcak()], hp: null, meriam: MERIAM_AWAL, mode: 'cerita', karakter: nama,
-    cerita: { tahap: 1, misi: 1, status: 'tawar', beras: false, garam: false, menang: 0, kabar: null, samp: { status: 'kunci' }, samp3: { status: 'kunci', menang: 0 }, pembuka: [] }, terbuka: PELABUHAN_AWAL_CERITA.slice() });
+    cerita: { tahap: 1, misi: 1, status: 'tawar', beras: false, garam: false, menang: 0, kabar: null, samp: { status: 'kunci' }, samp3: { status: 'kunci', menang: 0 }, pembuka: [], panduanMulai: false }, terbuka: PELABUHAN_AWAL_CERITA.slice() });
   save(); closeMenu(); masukPortLangsung(); perbaruiKunci();
   setTimeout(() => dialog([
     [null, 'Pagi di dermaga Gresik. Sebuah kapal kecil tanpa lambang istana tertambat di ujung dermaga.'],
     ['Ki Darma', 'Di istana semua orang menunduk padamu, Hasyim. Laut tidak peduli siapa ayahmu. Laut hanya peduli apa yang kau bawa dan ke mana kau membawanya.'],
     ['Ki Darma', 'Ayahmu, Gubernur Gresik, menunggumu di Rumah Gubernur. Temui dia untuk tugas pertamamu.']
-  ]), 900);
+  ], () => { st.cerita.panduanMulai = true; save(); }), 900);
 }
 // Story Mode: pilih karakter dulu (Hasyim; karakter kedua masih dalam pengembangan)
 $('awlStory').addEventListener('click', () => mnuTampil('karakter'));
