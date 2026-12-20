@@ -5,7 +5,7 @@ const angkaDari = el => parseInt(el.value.replace(/\D/g, ''), 10) || 0;
 function renderBank() {
   const f = n => n.toLocaleString('id-ID');
   $('bnkUang').textContent = f(st.uang); $('bnkSaldo').textContent = f(st.bank);
-  $('bnkBunga').textContent = (BUNGA * 100).toLocaleString('id-ID', { minimumFractionDigits: 2 }) + '% per bulan';
+  $('bnkBunga').textContent = (bungaBank() * 100).toLocaleString('id-ID', { minimumFractionDigits: 2 }) + '% per bulan';
   const pu = document.getElementById('pn-uang'); if (pu) pu.textContent = f(st.uang);
   const pb = document.getElementById('pn-bank'); if (pb) pb.textContent = f(st.bank);
   $('bnkSetor').disabled = !angkaDari($('bnkSetorJml'));

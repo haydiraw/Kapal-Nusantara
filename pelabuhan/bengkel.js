@@ -45,7 +45,7 @@ function renderKapal() {
 let snjMode = 'beli';
 const snj = $('snj');
 const hargaMeriam = () => snjMode === 'jual' ? JUAL_MERIAM : HARGA_MERIAM;
-const maksMeriam = () => snjMode === 'jual' ? jumlahMeriam() : Math.max(0, Math.min(kapalKini().meriam - jumlahMeriam(), Math.floor(st.uang / hargaMeriam()), kapasitas() - terpakai()));
+const maksMeriam = () => snjMode === 'jual' ? jumlahMeriam() : Math.max(0, Math.min(meriamMaks() - jumlahMeriam(), Math.floor(st.uang / hargaMeriam()), kapasitas() - terpakai()));
 function renderSenjata() {
   const f = n => n.toLocaleString('id-ID'), k = kapalKini(), h = hargaMeriam();
   const n = Math.min(parseInt($('snjJml').value, 10) || 0, maksMeriam());
@@ -55,14 +55,14 @@ function renderSenjata() {
   $('snjModeBeli').classList.toggle('biru', !jual); $('snjModeJual').classList.toggle('biru', jual);
   $('snjHargaL').textContent = jual ? 'Harga jual per meriam:' : 'Harga per meriam:';
   $('snjOk').textContent = jual ? 'Jual' : 'Beli';
-  $('snjPunya').textContent = `${f(jumlahMeriam() + d)} / ${f(k.meriam)}`;
+  $('snjPunya').textContent = `${f(jumlahMeriam() + d)} / ${f(meriamMaks())}`;
   $('snjHarga').textContent = f(h) + ' koin'; $('snjUang').textContent = f(st.uang + (jual ? n * h : -n * h)) + ' koin';
   $('snjPalka').textContent = `${f(terpakai() + d)} / ${f(kapasitas())}`;
   $('snjTotal').textContent = `${jual ? 'Total diterima' : 'Total biaya'}: ${f(n * h)} koin`;
   $('snjOk').disabled = n === 0;
   return n;
 }
-function alasanMeriam() { if (snjMode === 'jual') return 'Anda tidak punya meriam untuk dijual.'; return jumlahMeriam() >= kapalKini().meriam ? 'Meriam kapal Anda sudah maksimal.' : kapasitas() - terpakai() <= 0 ? 'Ruang palka sudah penuh.' : 'Uang tidak cukup.'; }
+function alasanMeriam() { if (snjMode === 'jual') return 'Anda tidak punya meriam untuk dijual.'; return jumlahMeriam() >= meriamMaks() ? 'Meriam kapal Anda sudah maksimal.' : kapasitas() - terpakai() <= 0 ? 'Ruang palka sudah penuh.' : 'Uang tidak cukup.'; }
 function setSenjata(n) { n = Math.max(0, Math.min(n, maksMeriam())); $('snjJml').value = n || ''; renderSenjata(); return n; }
 function openSenjata() {
   closeBengkel(); snjMode = 'beli'; $('snjJml').value = ''; $('snjPesan').textContent = maksMeriam() ? '' : alasanMeriam();

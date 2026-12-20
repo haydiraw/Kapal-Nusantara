@@ -8,7 +8,7 @@ function openInfoKapal() {
     const kh = KHUSUS[k.jenis], dasar = k[kh.stat], tambah = Math.round(dasar * kh.persen / 100);
     const nilai = s => Math.round(k[s] * (kh.stat === s ? 1 + kh.persen / 100 : 1));
     $('kpiNama').textContent = k.nama; $('kpiJenis').textContent = k.jenis;
-    $('kpiLambung').textContent = `${f(hpKini())} / ${f(nilai('lambung'))}`; $('kpiMeriam').textContent = `${f(jumlahMeriam())} / ${f(k.meriam)}`;
+    $('kpiLambung').textContent = `${f(hpKini())} / ${f(nilai('lambung'))}`; $('kpiMeriam').textContent = `${f(jumlahMeriam())} / ${f(meriamMaks())}`;
     $('kpiSerang').textContent = f(k.serang); $('kpiMuatan').textContent = f(nilai('muatan'));
     $('kpiKhusus').textContent = kh.nama;
     $('kpiDetail').innerHTML = `<b>${kh.nama}</b>: ${teksKhusus(k)}`;

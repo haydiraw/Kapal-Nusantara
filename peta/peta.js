@@ -62,6 +62,7 @@ function placeShip(x, y, now, k = .95) {
 function idle(now) { if (!sailing) { const p = byId[st.port]; placeShip(p.x, p.y - 12, now, 1.45); requestAnimationFrame(idle); } }
 
 function render() {
+  perbaruiKunci();
   const here = byId[st.port];
   $('waktu').textContent = tanggal(st.week);
   $('waktu').classList.toggle('off', sailing);
@@ -74,6 +75,8 @@ function render() {
 const lamaLayar = (a, b) => 1 + Math.abs(ZONA[a] - ZONA[b]);
 function sail(to) {
   if (inPort || sailing || to === st.port || !byId[to]) return;
+  if (terkunci(to)) { $('status').innerHTML = `Pelabuhan <b>${byId[to].nama}</b> masih terkunci`; return; }
+  st.ceritaTujuan = to;
   sailing = true; hideTip(); preview.setAttribute('d', '');
   const A = byId[st.port], B = byId[to], R = route(st.port, to), d = smooth(R);
   for (const el of [ghost, done]) el.setAttribute('d', d);
@@ -85,7 +88,7 @@ function sail(to) {
   tween(cam, target, 1100, () => {
     let t0 = performance.now() + 250;
     // Hadangan bajak laut: terjadi sekali di tengah perjalanan (peluang PELUANG_BAJAK)
-    let bajak = Math.random() < peluangBajak(), jeda = null;
+    let bajak = Math.random() < peluangCerita(to), jeda = null;
     const kBajak = .35 + Math.random() * .3;
     const step = now => {
       if (jeda) { placeShip(jeda.x, jeda.y, now, 1.45); raf = requestAnimationFrame(step); return; }
@@ -100,7 +103,7 @@ function sail(to) {
       $('prog').style.width = k * 100 + '%';
       if (k > 0 && k < 1) $('status').innerHTML = `Berlayar ke <b>${B.nama}</b> · ${Math.round(k * 100)}%`;
       if (k < 1 || trail.length) { raf = requestAnimationFrame(step); return; }
-      const lama = lamaLayar(A.id, B.id); for (let i = 0; i < lama; i++) { st.week += 1; if ((st.week - 1) % 4 === 0) st.bank += Math.floor(st.bank * 0.01); } st.log.push({ dari: A.nama, ke: B.nama, tgl: tanggal(st.week), minggu: lama }); st.port = to; save();
+      const lama = lamaLayar(A.id, B.id); for (let i = 0; i < lama; i++) { st.week += 1; if ((st.week - 1) % 4 === 0) st.bank += Math.floor(st.bank * bungaBank()); } st.log.push({ dari: A.nama, ke: B.nama, tgl: tanggal(st.week), minggu: lama }); st.port = to; save();
       $('status').innerHTML = `Tiba di <b>${B.nama}</b>`;
       setTimeout(() => {
         sailing = false; ghost.setAttribute('d', ''); done.setAttribute('d', ''); $('prog').style.width = '0';
@@ -117,7 +120,7 @@ function sail(to) {
 const tip = $('tip'), stage = $('stage');
 function showTip(id) {
   if (sailing) return; const p = byId[id];
-  if (id === st.port) { tip.textContent = p.nama; preview.setAttribute('d', ''); }
+  if (id === st.port || terkunci(id)) { tip.textContent = p.nama + (terkunci(id) ? ' (terkunci)' : ''); preview.setAttribute('d', ''); }
   else { tip.textContent = p.nama; preview.setAttribute('d', smooth(route(st.port, id))); }
   const r = svg.getBoundingClientRect(), s = r.width / cam[2];
   tip.style.left = (p.x - cam[0]) * s + 'px'; tip.style.top = (p.y - cam[1]) * s + 'px'; tip.style.display = 'block';

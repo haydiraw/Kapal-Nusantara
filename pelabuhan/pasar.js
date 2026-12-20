@@ -4,9 +4,11 @@ const ikonBarang = b => IKON_BARANG[b.id] ? `<span class="ik gbr" style="backgro
 function barangTampil(b) {
   if (PORT_JUAL[b.id] && !PORT_JUAL[b.id].includes(st.port)) return false;
   if (AWAL.includes(b.id) || (st.muatan[b.id] || 0) > 0) return true;
+  if (st.mode === 'cerita' && st.cerita) return (st.cerita.tahap - 1) >= (BUKA_CERITA[b.id] ?? 99);
   if ((st.mode || 'bebas') === 'bebas') return Math.floor((st.week - 1) / 4) >= (BUKA_BEBAS[b.id] ?? 0);
   return st.dikenal.includes(b.id);
 }
+const hargaJual = (port, b) => Math.round(hargaDi(port, b) * bonusJual());
 function hargaDi(port, b) {
   const bulan = Math.floor((st.week - 1) / 4);
   return Math.round(b.min + acak(`${port}|${b.id}|${bulan}`) * (b.max - b.min));
@@ -22,7 +24,7 @@ function renderPasar() {
   const beli = mode !== 'utama';
   $('psrHead').innerHTML = '<th>Barang</th><th>Harga</th><th>Dimiliki</th>' + (beli ? '<th class="k"></th>' : '');
   const ktrl = b => beli ? `<td class="k"><div class="atur"><button class="panah" data-a="-" data-id="${b.id}" aria-label="Kurangi ${b.nama}">◀</button><input class="jml" data-id="${b.id}" inputmode="numeric" aria-label="Jumlah ${b.nama}" value="${jml[b.id] || ''}" placeholder="0"><button class="panah" data-a="+" data-id="${b.id}" aria-label="Tambah ${b.nama}">▶</button><button class="maks" data-a="max" data-id="${b.id}" aria-label="Jumlah maksimum ${b.nama}">MAKS</button></div></td>` : '';
-  const rows = BARANG.filter(barangTampil).map(b => `<tr class="${beli ? '' : 'brg'}${!beli && pilih === b.id ? ' pilih' : ''}" data-id="${b.id}"${beli ? '' : ' tabindex="0"'}><td>${ikonBarang(b)}${b.nama}</td><td class="n${warnaHarga(b)}">${hargaDi(st.port, b).toLocaleString('id-ID')}</td><td class="n">${st.muatan[b.id] || 0}</td>${ktrl(b)}</tr>`);
+  const rows = BARANG.filter(barangTampil).map(b => `<tr class="${beli ? '' : 'brg'}${!beli && pilih === b.id ? ' pilih' : ''}" data-id="${b.id}"${beli ? '' : ' tabindex="0"'}><td>${ikonBarang(b)}${b.nama}</td><td class="n${warnaHarga(b)}">${(mode === 'jual' ? hargaJual(st.port, b) : hargaDi(st.port, b)).toLocaleString('id-ID')}</td><td class="n">${st.muatan[b.id] || 0}</td>${ktrl(b)}</tr>`);
   const sisa = Math.max(0, 9 - rows.length);
   for (let i = 0; i < sisa; i++) rows.push('<tr class="kunci"><td>???</td><td></td><td></td>' + (beli ? '<td class="k"></td>' : '') + '</tr>');
   $('psrIsi').innerHTML = rows.join('');
@@ -34,7 +36,7 @@ function renderPasar() {
   if (beli) ringkasBeli();
 }
 // ----- mode Beli -----
-const rencana = () => { let n = 0, biaya = 0; for (const [id, q] of Object.entries(jml)) { n += q; biaya += q * hargaDi(st.port, BARANG.find(b => b.id === id)); } return { n, biaya }; };
+const rencana = () => { let n = 0, biaya = 0; for (const [id, q] of Object.entries(jml)) { n += q; biaya += q * (mode === 'jual' ? hargaJual : hargaDi)(st.port, BARANG.find(b => b.id === id)); } return { n, biaya }; };
 function ringkasBeli() {
   const u = terpakai(), r = rencana(), jual = mode === 'jual';
   const tetap = jual ? u - r.n : u, ubah = jual ? r.n : Math.min(r.n, kapasitas() - u);
@@ -45,6 +47,7 @@ function ringkasBeli() {
   $('psrTotal').innerHTML = `${jual ? 'Total pendapatan' : 'Total'}: <b>${r.biaya.toLocaleString('id-ID')}</b> koin`;
   $('psrBeliKapal').textContent = jual ? 'Jual dari Kapal' : 'Beli untuk Kapal';
   $('psrBeliKapal').disabled = r.n === 0;
+  $('psrJualSemua').style.display = jual ? '' : 'none';
 }
 function maksUntuk(id) {
   if (mode === 'jual') return st.muatan[id] || 0;
@@ -99,10 +102,23 @@ $('psrBeliKapal').addEventListener('click', () => {
   pesan(`Membeli ${r.n} barang seharga ${r.biaya.toLocaleString('id-ID')} koin.`);
 });
 $('psrKembali').addEventListener('click', tutupBeli);
+// Jual Semua: langsung menjual seluruh barang dagangan yang bisa dijual di pasar ini, tanpa mengatur jumlah
+$('psrJualSemua').addEventListener('click', () => {
+  const daftar = BARANG.filter(b => (st.muatan[b.id] || 0) > 0 && barangTampil(b));
+  const sisa = BARANG.filter(b => (st.muatan[b.id] || 0) > 0 && !barangTampil(b));
+  if (!daftar.length) return pesan(sisa.length ? `Tidak ada barang yang bisa dijual di pasar ini (${sisa.map(b => b.nama).join(', ')} tidak dibeli di sini).` : 'Tidak ada barang dagangan di kapal.');
+  let n = 0, total = 0;
+  for (const b of daftar) {
+    const q = st.muatan[b.id]; n += q; total += q * hargaJual(st.port, b);
+    catatDagang('jual', b.id, q); delete st.muatan[b.id]; delete st.modal[b.id];
+  }
+  st.uang += total; save(); jml = {}; pilih = null; renderPasar();
+  pesan(`Menjual semua barang (${n}) seharga ${total.toLocaleString('id-ID')} koin.` + (sisa.length ? ` ${sisa.map(b => b.nama).join(', ')} tidak dibeli di pasar ini.` : ''));
+});
 // ---------- Riwayat jual beli ----------
 function catatDagang(jenis, id, q) {
   st.dagang = st.dagang || [];
-  st.dagang.push({ jenis, port: st.port, id, q, harga: q * hargaDi(st.port, BARANG.find(b => b.id === id)), w: st.week });
+  st.dagang.push({ jenis, port: st.port, id, q, harga: q * (jenis === 'jual' ? hargaJual : hargaDi)(st.port, BARANG.find(b => b.id === id)), w: st.week });
 }
 const rwy = $('rwy');
 function openRiwayat() {

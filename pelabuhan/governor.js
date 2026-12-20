@@ -2,6 +2,8 @@
 st.tugas = st.tugas || [];
 const gov = $('gov');
 function openGov() {
+  if (st.mode === 'cerita' && st.cerita) return ceritaGov();
+  gov.classList.remove('cerita');
   const p = byId[st.port], t = TUGAS[st.port];
   $('govNama').textContent = 'Gubernur ' + p.nama;
   $('govUcap').textContent = t[0];
@@ -19,6 +21,7 @@ function openGov() {
 }
 function closeGov() { gov.classList.remove('open'); }
 $('govTerima').addEventListener('click', () => {
+  if (st.mode === 'cerita' && st.cerita) return ceritaTerima();
   const t = TUGAS[st.port];
   if (!st.tugas.some(x => x.port === st.port)) { st.tugas.push({ port: st.port, tugas: t[1], hadiah: t[2], tgl: tanggal(st.week) }); save(); }
   $('govTerima').disabled = true; $('govTerima').textContent = 'Tugas Sudah Diterima';

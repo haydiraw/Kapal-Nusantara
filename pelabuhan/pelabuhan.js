@@ -1,5 +1,8 @@
 // Layar Pelabuhan: panel menu kiri, nama bangunan, masuk pelabuhan, kelebihan muatan, tombol Buka Peta.
 function panelSVG(nama, uang, bank) {
+  // Potret karakter Story Mode di dalam bingkai oval
+  const gp = st.mode === 'cerita' && typeof POTRET_KARAKTER !== 'undefined' && POTRET_KARAKTER[st.karakter];
+  const potret = gp ? `<clipPath id="pn-potret"><ellipse cx="180" cy="300" rx="110" ry="148"/></clipPath><g clip-path="url(#pn-potret)"><svg x="40" y="146" width="280" height="315" viewBox="0 0 160 180" preserveAspectRatio="xMidYMid slice">${gp}</svg></g>` : '';
   const f = n => n.toLocaleString('id-ID');
   const planks = [0, 1, 2, 3, 4].map(i => `<rect x="${i * 72}" y="0" width="72" height="1080" fill="url(#pn-kayu)" stroke="#2b1a0b" stroke-width="2"/>
     <path d="M${i * 72 + 18} 0 q8 300 -4 540 t6 540 M${i * 72 + 46} 0 q-6 260 4 520 t-4 560" fill="none" stroke="#3e2a12" stroke-opacity=".35" stroke-width="1.5"/>
@@ -39,6 +42,7 @@ function panelSVG(nama, uang, bank) {
     <ellipse cx="180" cy="300" rx="138" ry="176" fill="url(#pn-bingkai)" stroke="#2b2a28" stroke-width="3"/>
     <path d="M70 160 q-30 -20 -20 -50 q14 24 40 18 M290 160 q30 -20 20 -50 q-14 24 -40 18 M180 116 q-22 -10 -12 -26 q6 12 12 4 q6 8 12 -4 q10 16 -12 26" fill="url(#pn-bingkai)" stroke="#2b2a28" stroke-width="2.4"/>
     <ellipse cx="180" cy="300" rx="112" ry="150" fill="url(#pn-beludru)" stroke="#2b2a28" stroke-width="3"/>
+    ${potret}
     <ellipse cx="180" cy="300" rx="104" ry="142" fill="none" stroke="#d4a73a" stroke-width="2" opacity=".6"/>
   </g>
   <g transform="translate(18 -2) scale(.9)">
@@ -98,7 +102,7 @@ function enterPort() {
   const w = 420, h = w * 9 / 16, box = [Math.min(Math.max(p.x - w / 2, 0), 1920 - w), Math.min(Math.max(p.y - h / 2, 0), 1080 - h), w, h];
   port.innerHTML = ''; port.appendChild(document.getElementById('tpl-' + st.port).content.cloneNode(true));
   port.insertAdjacentHTML('beforeend', panelSVG(st.nama, st.uang, st.bank)); labelBangunan(port); pasangTekstur(port);
-  tween(cam, box, 700, () => { inPort = true; port.classList.add('show'); stage.classList.add('inport'); render(); });
+  tween(cam, box, 700, () => { inPort = true; port.classList.add('show'); stage.classList.add('inport'); render(); ceritaTiba(); });
 }
 // Kapal kelebihan muatan tidak boleh berlayar: muncul peringatan, pemain tetap di bandar
 const lbh = $('lbh');

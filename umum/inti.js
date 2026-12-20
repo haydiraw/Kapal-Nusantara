@@ -41,7 +41,13 @@ function muatanKini() {
   return [{ nama: KHUSUS[k.jenis].nama, sub: 'Jimat Kapal', ket: `${KHUSUS[k.jenis].label} kapal bertambah <b>${KHUSUS[k.jenis].persen}%</b>.`, gbr: GAMBAR_KAPAL.gbr[u] + GAMBAR_KAPAL.hias[k.jenis][u] }, ...(st.perlengkapan || [])];
 }
 // Meriam yang dimiliki (dibeli di Bengkel > Senjata); tidak boleh melebihi Meriam Maksimal kapal
-const jumlahMeriam = () => Math.max(0, Math.min(kapalKini().meriam, st.meriam ?? MERIAM_AWAL));
+// Bunga bank per bulan: dasar 1%, ditambah efek barang muatan (Cincin +1%)
+const bungaBank = () => BUNGA + ((st.perlengkapan || []).some(x => x.efek === 'bunga') ? .01 : 0);
+// Meriam Maksimal kapal: bawaan kapal + efek barang muatan (Kalung Perang Purba +1)
+const meriamMaks = () => kapalKini().meriam + ((st.perlengkapan || []).some(x => x.efek === 'meriam') ? 1 : 0);
+// Harga jual naik 20% selama Gelang Pangeran dibawa dan masih berlaku
+const bonusJual = () => (st.perlengkapan || []).some(x => x.efek === 'jual' && st.week < x.sampai) ? 1.2 : 1;
+const jumlahMeriam = () => Math.max(0, Math.min(meriamMaks(), st.meriam ?? MERIAM_AWAL));
 const hpKini = () => Math.max(0, Math.min(lambungMaks(), st.hp ?? lambungMaks()));
 // Batas palka = Ruang Muatan kapal yang dimiliki (termasuk tambahan dari Jimat Ruang Muatan Besar)
 function kapasitas() { const k = kapalKini(), kh = KHUSUS[k.jenis]; return Math.round(k.muatan * (kh.stat === 'muatan' ? 1 + kh.persen / 100 : 1)); }

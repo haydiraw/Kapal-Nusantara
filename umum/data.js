@@ -28,7 +28,7 @@ const TUGAS = {
 const UCAP_BENGKEL = ['Lambung kokoh dan layar kuat, itulah keahlian kami. Ada yang bisa dibantu?', 'Kapal yang baik membuat saudagar yang baik. Silakan lihat-lihat.', 'Kayu jati pilihan, dipasang tukang terbaik di bandar ini.'];
 // Tiga ukuran kapal, masing-masing punya varian Barang (+20% muatan) dan Lambung (+20% kekuatan lambung).
 const UKURAN = [
-  { nama: 'Kapal Kecil', lambung: 50, meriam: 4, serang: 15, muatan: 60, min: 12000, max: 15000, skala: .72 },
+  { nama: 'Kapal Kecil', lambung: 50, meriam: 5, serang: 15, muatan: 60, min: 12000, max: 15000, skala: .72 },
   { nama: 'Kapal Sedang', lambung: 120, meriam: 8, serang: 12, muatan: 200, min: 80000, max: 100000, skala: .86 },
   { nama: 'Kapal Besar', lambung: 300, meriam: 15, serang: 8, muatan: 600, min: 500000, max: 700000, skala: 1 }
 ];
@@ -38,7 +38,7 @@ const KHUSUS = {
   Lambung: { nama: 'Lambung Kokoh', stat: 'lambung', label: 'Kekuatan Lambung', persen: 20 }
 };
 const KAPAL = UKURAN.flatMap(u => ['Barang', 'Lambung'].map(j => ({ ...u, id: u.nama + ' ' + j, jenis: j })));
-const MERIAM_AWAL = 3;
+const MERIAM_AWAL = 4;
 const HARGA_MERIAM = 5000, JUAL_MERIAM = HARGA_MERIAM / 2;
 const HARGA_PERBAIKI = [[150, 250], [900, 1500], [1900, 2500]];
 // Tiap bengkel menjual 1 kapal, acak per bulan. Peluang: kecil 60%, sedang 25%, besar 15% (makin bagus makin jarang).
@@ -59,6 +59,8 @@ const BARANG = [
 ];
 const AWAL = ['beras', 'garam', 'ikan', 'kayu', 'kain'];
 // Mode Bebas: barang lain muncul di semua pasar setelah sekian bulan berlayar
+// Story Mode: barang terbuka setelah tahap ini selesai (naskah: Barang terbuka per tahap)
+const BUKA_CERITA = { kemiri: 2, lada: 3, kayumanis: 4, cengkih: 5, pala: 6 };
 const BUKA_BEBAS = { kemiri: 2, lada: 4, kayumanis: 6, cengkih: 9, pala: 10 };
 // Bandar yang menjual barang tertentu (barang tanpa daftar dijual di semua bandar)
 const PORT_CENGKIH = ['pasai', 'banten', 'banjarmasin', 'ternate', 'banda', 'malaka'];

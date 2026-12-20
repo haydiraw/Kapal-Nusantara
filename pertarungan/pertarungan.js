@@ -23,7 +23,9 @@ function hadangBajak(lanjut) {
   };
   requestAnimationFrame(anim);
   $('status').innerHTML = '<b>Bajak laut menghadang!</b>';
-  setTimeout(() => bukaTarung(() => { g.remove(); lanjut(); }), 1900);
+  const mulai = () => bukaTarung(() => { g.remove(); lanjut(); });
+  const seru = pesanHadangCerita();
+  setTimeout(() => seru ? dialog([[st.nama, seru]], mulai) : mulai(), 1900);
 }
 
 // Gambar kapal untuk pertempuran (dari GAMBAR_KAPAL); bajak laut berlayar hitam.
@@ -49,16 +51,17 @@ function bukaTarung(selesai) {
   const kp = KAPAL.find(x => x.id === st.kapal[st.kapal.length - 1]) || KAPAL[0];
   const kh = KHUSUS[kp.jenis], ukP = UKURAN.findIndex(u => u.nama === kp.nama);
   const hpP = lambungMaks(kp), hpNow = hpKini();
-  // Jumlah & kekuatan bajak laut naik seiring waktu berlayar
-  const n = bulan < 3 ? 1 : bulan < 8 ? (Math.random() < .5 ? 1 : 2) : 1 + Math.floor(Math.random() * 3);
-  const POS = { 1: [[760, 800]], 2: [[540, 800], [1010, 775]], 3: [[430, 805], [790, 770], [1110, 800]] }[n];
+  // Kekuatan bajak laut naik seiring waktu berlayar
+  const n = jumlahBajakCerita() || 1;  // sekali berlayar hanya bertemu 1 kapal bajak laut (ukurannya tetap naik seiring waktu)
+  const POS = { 1: [[760, 800]], 2: [[540, 800], [1010, 775]], 3: [[430, 805], [790, 770], [1110, 800]], 4: [[300, 805], [570, 770], [840, 805], [1100, 775]] }[n];
   const musuh = POS.map(([x, y], i) => {
-    const uk = bulan >= 12 && Math.random() < .15 ? 2 : bulan >= 6 && Math.random() < .3 ? 1 : 0;
+    const ukC = ukuranBajakCerita();
+    const uk = ukC !== null ? ukC : bulan >= 12 && Math.random() < .15 ? 2 : bulan >= 6 && Math.random() < .3 ? 1 : 0;
     const max = NYAWA_MUSUH[uk];
     return { i, x, y, uk, s: [.72, .8, .88][uk], hp: max, max, jeda: rnd(1, 2.5), selang: [2.7, 2.4, 2.1][uk], dmg: [[3, 5], [4, 7], [6, 9]][uk], hidup: true, tenggelam: 0, fase: rnd(0, 6) };
   });
   T = {
-    selesai, musuh, target: null, kaburJeda: JEDA_KABUR, kena: rnd(KENA_PEMAIN[0], KENA_PEMAIN[1]), kenaMusuh: rnd(KENA_MUSUH[0], KENA_MUSUH[1]), mulai: false, habis: false, tFire: 0, waktu: 0, last: 0, efek: [], peluru: [],
+    selesai, musuh, target: null, kaburJeda: JEDA_KABUR, kena: rnd(...(kenaPemainCerita() || KENA_PEMAIN)), kenaMusuh: rnd(KENA_MUSUH[0], KENA_MUSUH[1]), mulai: false, habis: false, tFire: 0, waktu: 0, last: 0, efek: [], peluru: [],
     p: { x: 1440, y: 965, s: 1.25, uk: ukP, hp: hpNow, max: hpP, tenggelam: 0, dmg: [[4, 7], [5, 8], [6, 10]][ukP],
       meriam: Array.from({ length: jumlahMeriam() }, () => 1), rusak: new Set(), reload: kp.serang * .3 }
   };
@@ -292,7 +295,7 @@ function cekAkhir() {
     // Rampasan per kapal bajak laut, sesuai ukurannya; dijumlah untuk semua kapal
     const RAMPAS = [[150, 450], [1500, 5000], [6500, 30000]];
     const rampas = T.musuh.reduce((a, m) => a + Math.round(rnd(RAMPAS[m.uk][0], RAMPAS[m.uk][1])), 0);
-    st.uang += rampas; st.hp = Math.max(1, Math.ceil(T.p.hp)); const r = simpanRusak(); save();
+    st.uang += rampas; st.hp = Math.max(1, Math.ceil(T.p.hp)); const r = simpanRusak(); ceritaMenang(); save();
     pesanTarung('Kemenangan!', `Anda merampas ${f(rampas)} koin dari kapal bajak laut.` + r);
     selesaiTarung();
   } else if (T.p.hp <= 0) {
