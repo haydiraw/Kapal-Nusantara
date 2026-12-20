@@ -316,6 +316,7 @@ h1{font-size:clamp(24px,3.4vw,36px);line-height:1.05;margin:2px 0 4px}
 <style>
 .psr{position:absolute;inset:0;z-index:5;display:none;background:#0005;padding:2.5cqw 4cqw 2.5cqw 20cqw;align-items:center;justify-content:center}
 .psr.open{display:flex}
+.psr.cara{align-items:flex-start;padding-top:9cqw}
 .mnu .yk{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0006}.mnu .yk.open{display:flex}.mnu .yk .kertas{padding:1.4cqw 2.4cqw;text-align:center;max-width:30cqw}.mnu .yk p{font-size:1.8cqw;font-weight:bold;margin:.3cqw 0 1cqw}.mnu .yk .tmbl{display:flex;justify-content:center;gap:1.2cqw}.mnu .yk .gulung{width:11cqw;font-size:1.6cqw;padding:.35cqw 1cqw;min-height:0}
 .psr .kertas{width:100%;max-width:62cqw;padding:1.6cqw 2.4cqw 2cqw;position:relative}
 .psr .judul{text-align:center;margin-bottom:1cqw}
@@ -614,20 +615,28 @@ h1{font-size:clamp(24px,3.4vw,36px);line-height:1.05;margin:2px 0 4px}
 <text x="960" y="236" text-anchor="middle" font-size="108" font-weight="bold" font-style="italic" letter-spacing="3" fill="#c2361f" stroke="#4e1408" stroke-width="5" paint-order="stroke">Kapal Nusantara</text>
 </g>
 </svg>
-<div class="versi">Versi 0.1.2-beta</div>
+<div class="versi">Versi 0.1.3-beta</div>
 <div class="label" id="mnuJudul" hidden>Save Game</div>
 <div class="papan" id="mnuPapan"><div class="isi">
   <div id="mnuAwal" style="display:contents" hidden>
     <button class="gulung" disabled title="Segera hadir">Story Mode</button>
     <button class="gulung" id="awlBebas">Mode Bebas</button>
     <button class="gulung" id="awlMuat">Load Game</button>
-    <button class="gulung" id="awlSetting" title="Ganti tingkat kesulitan">Setting: Normal</button>
-    <button class="gulung" disabled title="Segera hadir">Credit</button>
+    <button class="gulung" id="awlPengaturan">Setting</button>
+    <button class="gulung" id="awlCredit">Credit</button>
+  </div>
+  <div id="mnuSetting" style="display:contents" hidden>
+    <button class="gulung" id="awlSetting" title="Ganti tingkat kesulitan">Mode: Normal</button>
+    <button class="gulung tampilan" title="Ganti tampilan layar">Tampilan: Windowed</button>
+    <button class="gulung" id="setMusik" title="Nyalakan atau matikan backsound">Musik: Nyala</button>
+    <button class="gulung" id="setSuara" title="Nyalakan atau matikan efek suara">Suara: Nyala</button>
+    <button class="gulung" id="setKembali">Kembali</button>
   </div>
   <div id="mnuUtama" style="display:contents">
     <button class="gulung" id="mnuLanjut">Lanjutkan</button>
     <button class="gulung" id="mnuSimpan">Save Game</button>
     <button class="gulung" id="mnuMuat">Load Game</button>
+    <button class="gulung tampilan" title="Ganti tampilan layar">Tampilan: Windowed</button>
     <button class="gulung" id="mnuKeluar">Kembali ke Menu Utama</button>
   </div>
   <div id="mnuSlot" style="display:contents" hidden>
@@ -636,6 +645,7 @@ h1{font-size:clamp(24px,3.4vw,36px);line-height:1.05;margin:2px 0 4px}
     <button class="gulung" id="mnuKembali">Kembali</button>
   </div>
 </div></div>
+<div class="yk" id="cr" role="dialog" aria-modal="true" aria-labelledby="crJudul"><div class="kertas"><div class="judul"><span class="namapita" id="crJudul">Credit</span></div><p id="crTeks">Pembuat Game ini: Gusti Kanjeng Hawya<br>YAHAHAHA!</p><div class="tmbl"><button class="gulung" id="crOk">Tutup</button></div></div></div>
 <div class="yk" id="yk" role="alertdialog" aria-modal="true" aria-labelledby="ykTeks"><div class="kertas"><p id="ykTeks">Yakin menyimpanya disini ?</p><div class="tmbl"><button class="gulung" id="ykYa">yahaha</button><button class="gulung" id="ykTidak">tidak ya</button></div></div></div>
 </div>
 <div class="psr lbh" id="lbh" role="alertdialog" aria-modal="true" aria-labelledby="lbhJudul" aria-describedby="lbhIsi">
@@ -643,6 +653,13 @@ h1{font-size:clamp(24px,3.4vw,36px);line-height:1.05;margin:2px 0 4px}
     <div class="judul"><span class="namapita" id="lbhJudul">Kapal Kelebihan Muatan!</span></div>
     <p class="lbh-isi" id="lbhIsi"></p>
     <div class="tmbl"><button class="gulung" id="lbhOk">Mengerti</button></div>
+  </div>
+</div>
+<div class="psr lbh cara" id="cara" role="alertdialog" aria-modal="true" aria-labelledby="caraJudul" aria-describedby="caraIsi">
+  <div class="kertas">
+    <div class="judul"><span class="namapita" id="caraJudul">Cara Bermain</span></div>
+    <p class="lbh-isi" id="caraIsi">Buka peta pada bagian bawah kanan, lalu pilih pelabuhan, dan bermainlah!</p>
+    <div class="tmbl"><button class="gulung" id="caraOk">Yahaha!!</button></div>
   </div>
 </div>
 <div class="psr brg2" id="brg2" role="dialog" aria-modal="true" aria-labelledby="brgJudul">
@@ -1038,7 +1055,47 @@ const IKON_MERIAM = warna => `<path d="M8 50 L22 30 L46 30 L54 50Z" fill="${warn
 const trg = $('tarung'), trgSvg = $('trgSvg');
 let T = null; // keadaan pertempuran
 
+// Memuat file musik dari folder audio/ (dimuat saat dibutuhkan, tidak ikut tertanam di index.html)
+function muatAudio(ac, path) {
+  return fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.arrayBuffer(); })
+    .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)));
+}
+// Backsound pertarungan: Gamelan 9 Songo mulai detik ke-17 sampai selesai, diputar berulang selama pertarungan
+const musikTarung = window.musikTarung = (() => {
+  const DATA = 'audio/tarung.mp3';
+  let ac = null, buf = null, muat = null, src = null, g = null;
+  const siap = () => {
+    if (muat) return muat;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
+    ac = new AC();
+    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
+    return muat;
+  };
+  let mau = false;
+  function putar() {
+    mau = true;
+    if (window.kapalMusikNyalaKah && !window.kapalMusikNyalaKah()) return;
+    siap().then(() => {
+      if (!mau || !buf || src) return;
+      if (ac.state === 'suspended') ac.resume();
+      src = ac.createBufferSource(); g = ac.createGain();
+      src.buffer = buf; src.loop = true; src.loopStart = .05; src.loopEnd = buf.duration;
+      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.7, ac.currentTime + .8);
+      src.connect(g).connect(ac.destination); src.start(0, .05);
+    });
+  }
+  function henti() {
+    mau = false; if (!src) return;
+    const s = src, gg = g; src = null; g = null;
+    gg.gain.cancelScheduledValues(ac.currentTime); gg.gain.setValueAtTime(gg.gain.value, ac.currentTime); gg.gain.linearRampToValueAtTime(0, ac.currentTime + .6);
+    setTimeout(() => { try { s.stop(); } catch (e) {} }, 700);
+  }
+  // Ikuti tombol Musik: dimatikan saat musik Mati, dinyalakan lagi bila masih bertarung
+  const atur = nyala => { if (!mau) return; if (nyala) putar(); else { const m = mau; henti(); mau = m; } };
+  return { siap, putar, henti, atur };
+})();
 function bukaTarung(selesai) {
+  musikTarung.putar();
   const bulan = Math.floor((st.week - 1) / 4);
   const kp = KAPAL.find(x => x.id === st.kapal[st.kapal.length - 1]) || KAPAL[0];
   const kh = KHUSUS[kp.jenis], ukP = UKURAN.findIndex(u => u.nama === kp.nama);
@@ -1306,6 +1363,7 @@ function selesaiTarung() {
 }
 function tutupTarung() {
   if (!T || !T.habis) return;
+  musikTarung.henti();
   const selesai = T.selesai;
   trg.classList.remove('tampak');
   setTimeout(() => { trg.classList.remove('open'); T = null; trgSvg.innerHTML = ''; render(); selesai(); }, 500);
@@ -2104,13 +2162,14 @@ const mnu = $('mnu'), SLOT = 5, slotKey = n => 'kapal-nusantara-slot-' + n;
 let mnuMode = 'utama', timpa = 0, mnuAsal = 'game';
 const bacaSlot = n => { try { const d = JSON.parse(localStorage.getItem(slotKey(n))); return d && d.st && byId[d.st.port] ? d : null; } catch (e) { return null; } };
 function mnuTampil(m) {
-  mnuMode = m; timpa = 0; $('yk').classList.remove('open'); ykSlot = 0;
+  tutupCara(); mnuMode = m; timpa = 0; $('cr').classList.remove('open'); $('yk').classList.remove('open'); ykSlot = 0;
   const daftar = m === 'simpan' || m === 'muat';
-  $('mnuAwal').hidden = m !== 'awal'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar);
+  $('mnuAwal').hidden = m !== 'awal'; $('mnuSetting').hidden = m !== 'setting'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar);
   mnu.classList.toggle('awal', mnuAsal === 'awal');
   $('mnuPesan').textContent = '';
   if (m === 'utama') { $('mnuLanjut').focus(); return; }
   if (m === 'awal') { $('awlBebas').focus(); return; }
+  if (m === 'setting') { $('awlSetting').focus(); return; }
   $('mnuJudul').textContent = m === 'simpan' ? 'Save Game' : 'Load Game';
   daftarSlot();
   const b = $('mnuDaftar').querySelector('button:not(:disabled)'); (b || $('mnuKembali')).focus();
@@ -2138,10 +2197,17 @@ function keluarKePeta() {
   view(FULL); render();
 }
 function openAwal() { keluarKePeta(); mnuAsal = 'awal'; mnu.classList.add('open'); mnuTampil('awal'); }
+// Pop up Cara Bermain: hanya muncul sekali di awal permainan baru
+const caraEl = $('cara');
+let caraTimer = 0;
+function bukaCara() { clearTimeout(caraTimer); caraTimer = setTimeout(() => { hideTip(); caraEl.classList.add('open'); $('caraOk').focus(); }, 1000); }  // jeda 1 detik setelah permainan dimulai
+const tutupCara = () => { clearTimeout(caraTimer); caraEl.classList.remove('open'); };
+$('caraOk').addEventListener('click', tutupCara);
+addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === 'Enter') && caraEl.classList.contains('open')) { e.preventDefault(); tutupCara(); } });
 function mulaiBaru() {
   for (const k of Object.keys(st)) delete st[k];
   Object.assign(st, { port: 'gresik', week: 1, log: [], nama: 'Guest', uang: 1500, bank: 0, tugas: [], muatan: {}, modal: {}, dagang: [], perlengkapan: [], dikenal: AWAL.slice(), kapal: [kapalAwalAcak()], hp: null, meriam: MERIAM_AWAL, mode: 'bebas' });
-  save(); closeMenu(); masukPortLangsung();
+  save(); closeMenu(); masukPortLangsung(); bukaCara();
 }
 // Langsung tampilkan halaman pelabuhan tanpa animasi dari peta (dipakai saat mulai baru dan load game)
 function masukPortLangsung() {
@@ -2184,7 +2250,141 @@ $('mnuSimpan').addEventListener('click', () => mnuTampil('simpan'));
 $('mnuMuat').addEventListener('click', () => mnuTampil('muat'));
 $('mnuKembali').addEventListener('click', () => { const m = mnuMode; if (mnuAsal === 'awal') { mnuTampil('awal'); $('awlMuat').focus(); return; } mnuTampil('utama'); (m === 'simpan' ? $('mnuSimpan') : $('mnuMuat')).focus(); });
 $('mnuKeluar').addEventListener('click', openAwal);
-function tampilSetting() { $('awlSetting').textContent = 'Setting: ' + (kesulitan === 'susah' ? 'Susah' : 'Normal'); }
+// Tampilan: Fullscreen / Windowed (memakai Fullscreen API browser)
+const layarPenuh = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function tampilLayar() { document.querySelectorAll('.tampilan').forEach(b => { b.textContent = 'Tampilan: ' + (layarPenuh() ? 'Fullscreen' : 'Windowed'); }); }
+function gantiLayar() {
+  const el = document.documentElement;
+  try {
+    if (layarPenuh()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
+}
+document.querySelectorAll('.tampilan').forEach(b => b.addEventListener('click', gantiLayar));
+document.addEventListener('fullscreenchange', tampilLayar); document.addEventListener('webkitfullscreenchange', tampilLayar);
+tampilLayar();
+// Credit
+const crEl = $('cr');
+const tutupCredit = () => { crEl.classList.remove('open'); $('awlCredit').focus(); };
+$('awlCredit').addEventListener('click', () => { crEl.classList.add('open'); $('crOk').focus(); });
+$('crOk').addEventListener('click', tutupCredit);
+crEl.addEventListener('click', e => { if (e.target === crEl) tutupCredit(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && crEl.classList.contains('open')) { e.stopImmediatePropagation(); tutupCredit(); } }, true);
+// Efek suara saat kursor berpindah ke tombol atau bangunan yang bisa ditekan
+{
+  const SFX_HOVER = 'data:audio/mpeg;base64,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';
+  let ac = null, buf = null, muat = null, terakhir = null;
+  const siap = () => {
+    if (muat) return muat;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
+    ac = new AC();
+    muat = new Promise((ok, no) => {
+      // Ubah data base64 langsung jadi byte (tanpa fetch, supaya tidak diblokir aturan keamanan halaman)
+      const bin = atob(SFX_HOVER.split(',')[1]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      ac.decodeAudioData(u8.buffer, ok, no);
+    }).then(b => { buf = b; }).catch(() => {});
+    return muat;
+  };
+  let vol = .8, suaraNyala = true;
+  try { suaraNyala = localStorage.getItem('kapal-suara') !== '0'; } catch (e) {}
+  const tampilSuara = () => { $('setSuara').textContent = 'Suara: ' + (suaraNyala ? 'Nyala' : 'Mati'); };
+  $('setSuara').addEventListener('click', () => { suaraNyala = !suaraNyala; try { localStorage.setItem('kapal-suara', suaraNyala ? '1' : '0'); } catch (e) {} tampilSuara(); if (suaraNyala) { vol = .8; bunyi(); } });
+  tampilSuara();
+  const bunyi = () => {
+    if (!suaraNyala) return;
+    siap(); if (!buf) return;
+    const main = () => { const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; g.gain.value = vol; src.connect(g).connect(ac.destination); src.start(); };
+    if (ac.state !== 'running') { ac.resume().then(main).catch(() => {}); return; }
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; g.gain.value = vol; src.connect(g).connect(ac.destination); src.start();
+  };
+  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { siap(); if (ac && ac.state === 'suspended') ac.resume(); }, { once: false, passive: true }));
+  // Semua yang bisa ditekan: tombol, bangunan pelabuhan, menu kiri, titik pelabuhan di peta, kapal bajak laut, baris tabel pasar
+  const BISA = 'button, [role="button"], .bangunan, .menu-btn, .hit, .trg-tombol, .trg-musuh, .tbl tr.brg, a[href]';
+  document.addEventListener('pointerover', e => {
+    const b = e.target.closest ? e.target.closest(BISA) : null;
+    if (b === terakhir) return; terakhir = b;
+    if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' && b.closest('#mnu')) { vol = .8; bunyi(); }  // hanya di Menu Utama dan menu game
+  });
+  document.addEventListener('pointerleave', () => { terakhir = null; });
+  siap();
+}
+// Backsound Menu Utama: "Nusantara - Tanah Leluhur" (0:00-1:31), berulang selama Menu Utama terbuka
+const musikMenu = window.musikMenu = (() => {
+  const DATA = 'audio/menu.mp3';
+  let ac = null, buf = null, muat = null, src = null, g = null;
+  const siap = () => {
+    if (muat) return muat;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
+    ac = new AC();
+    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
+    return muat;
+  };
+  const dimenuUtama = () => { const m = document.getElementById('mnu'); return m.classList.contains('open') && m.classList.contains('awal'); };
+  const nyalaKah = () => !window.kapalMusikNyalaKah || window.kapalMusikNyalaKah();
+  function henti() {
+    if (!src) return;
+    const s = src, gg = g; src = null; g = null;
+    gg.gain.cancelScheduledValues(ac.currentTime); gg.gain.setValueAtTime(gg.gain.value, ac.currentTime); gg.gain.linearRampToValueAtTime(0, ac.currentTime + .6);
+    setTimeout(() => { try { s.stop(); } catch (e) {} }, 700);
+  }
+  function sinkron() {
+    if (!dimenuUtama() || !nyalaKah()) { henti(); return; }
+    siap().then(() => {
+      if (!buf || src || !dimenuUtama() || !nyalaKah()) return;
+      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') return;  // menunggu klik pertama (aturan browser)
+      src = ac.createBufferSource(); g = ac.createGain();
+      src.buffer = buf; src.loop = true;
+      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.7, ac.currentTime + 1);
+      src.connect(g).connect(ac.destination); src.start();
+    });
+  }
+  new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
+  // Browser baru mengizinkan suara setelah klik/tombol pertama, jadi coba lagi di sana
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { siap(); if (ac && ac.state === 'suspended') ac.resume().then(sinkron); else sinkron(); }, { passive: true }));
+  siap().then(sinkron);
+  return { sinkron, henti };
+})();
+$('awlPengaturan').addEventListener('click', () => mnuTampil('setting'));
+$('setKembali').addEventListener('click', () => { mnuTampil('awal'); $('awlPengaturan').focus(); });
+// Backsound pelabuhan: "Yen Ing Tawang Ono Lintang" versi penuh, berulang selama di halaman pelabuhan
+const musikPelabuhan = window.musikPelabuhan = (() => {
+  const DATA = 'audio/pelabuhan.mp3';
+  let ac = null, buf = null, muat = null, src = null, g = null;
+  const siap = () => {
+    if (muat) return muat;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
+    ac = new AC();
+    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
+    return muat;
+  };
+  const diPelabuhan = () => document.querySelector('.stage').classList.contains('inport');
+  const nyalaKah = () => !window.kapalMusikNyalaKah || window.kapalMusikNyalaKah();
+  const menuAwal = () => { const m = document.getElementById('mnu'); return m.classList.contains('open') && m.classList.contains('awal'); };
+  const boleh = () => diPelabuhan() && nyalaKah() && !menuAwal();
+  function volume(v) { if (g) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(v, ac.currentTime, .5); } }
+  function sinkron() {
+    if (!boleh()) { volume(0); return; }
+    siap().then(() => {
+      if (!buf || !boleh()) return;
+      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') return;  // menunggu klik pertama (aturan browser)
+      if (!src) {
+        src = ac.createBufferSource(); g = ac.createGain(); g.gain.value = 0;
+        src.buffer = buf; src.loop = true; src.connect(g).connect(ac.destination); src.start();
+      }
+      volume(.7);
+    });
+  }
+  new MutationObserver(sinkron).observe(document.querySelector('.stage'), { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (boleh()) { siap(); if (ac && ac.state === 'suspended') ac.resume().then(sinkron); else sinkron(); } }, { passive: true }));
+  return { sinkron };
+})();
+function tampilSetting() { $('awlSetting').textContent = 'Mode: ' + (kesulitan === 'susah' ? 'Susah' : 'Normal'); }
 tampilSetting();
 $('awlSetting').addEventListener('click', () => {
   kesulitan = kesulitan === 'susah' ? 'normal' : 'susah';
@@ -2195,76 +2395,50 @@ $('awlBebas').addEventListener('click', () => { if (window.kapalMusikNyala) wind
 $('awlMuat').addEventListener('click', () => mnuTampil('muat'));
 portEl.addEventListener('click', e => { if (inPort && e.target.closest('[data-menu="utama"]')) openMenu(); });
 portEl.addEventListener('keydown', e => { if (inPort && (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-menu="utama"]')) { e.preventDefault(); openMenu(); } });
-addEventListener('keydown', e => { if (e.key === 'Escape' && mnu.classList.contains('open')) { if (mnuMode === 'simpan' || mnuMode === 'muat') $('mnuKembali').click(); else if (mnuMode === 'utama') closeMenu(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && mnu.classList.contains('open')) { if (mnuMode === 'simpan' || mnuMode === 'muat') $('mnuKembali').click(); else if (mnuMode === 'setting') $('setKembali').click(); else if (mnuMode === 'utama') closeMenu(); } });
 view(FULL); render(); requestAnimationFrame(idle);
 pasangTekstur(svg); teksBuat(st.port); for (const k in TEKSTUR) teksBuat(k); teksJadwal();
 openAwal();
 }
 
-// Backsound gamelan (sintesis Web Audio, skala slendro), hanya di halaman peta
+// Backsound peta: "Gending Temanten - Kebo Giro" (0:00-2:11), diputar berulang selama di halaman peta
 {
   const stg = document.querySelector('.stage'), btn = document.getElementById('musik');
-  let ac = null, master = null, timer = null, nyala = true, step = 0, nextT = 0;
+  const DATA = 'audio/peta.mp3';
+  let ac = null, master = null, buf = null, src = null, nyala = true;
   try { nyala = localStorage.getItem('kapal-musik') !== '0'; } catch (e) {}
-  const SL = [0, 240, 480, 720, 960];
-  const nada = (oct, i) => 293.66 * Math.pow(2, (SL[((i % 5) + 5) % 5] + 1200 * (oct + Math.floor(i / 5))) / 1200);
-  const BAL = [2, 3, 5, 3, 2, 3, 1, 2, 3, 5, 6, 5, 3, 2, 1, 2];
-  function bel(f, t, vol, dur, oktaf) {
-    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    g.connect(master);
-    [[1, 1], [2.76, .4], [5.4, .16], [8.9, .07]].forEach(([r, a]) => {
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
-      const h = ac.createGain(); h.gain.value = a; o.connect(h); h.connect(g); o.start(t); o.stop(t + dur + .1);
-    });
+  function aktif() { return nyala && !stg.classList.contains('inport') && !document.getElementById('tarung').classList.contains('open') && !(document.getElementById('mnu').classList.contains('open') && document.getElementById('mnu').classList.contains('awal')); }
+  function jalan() {
+    // mulai memutar (berulang) sekali, lalu cukup atur volume
+    if (src || !buf || !ac) return;
+    src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(master); src.start();
   }
-  function gong(t, vol) {
-    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + 7); g.connect(master);
-    [[1, 1], [1.5, .25], [2.01, .35], [2.77, .15]].forEach(([r, a]) => {
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 73.4 * r;
-      const h = ac.createGain(); h.gain.value = a; o.connect(h); h.connect(g); o.start(t); o.stop(t + 7.2);
-    });
-  }
-  const BEAT = 1.15;
-  function jadwal() {
-    if (!ac) return;
-    while (nextT < ac.currentTime + .6) {
-      const i = step % 16, n = BAL[i] - 1;
-      bel(nada(0, n), nextT, .16, 2.6);                       // saron
-      bel(nada(1, n), nextT + BEAT / 2, .06, 1.2);            // peking (pengisi)
-      bel(nada(1, n), nextT, .05, 1.2);
-      if (i % 4 === 3) bel(nada(-1, n), nextT, .13, 3.2);     // slenthem
-      if (i % 8 === 7) bel(nada(0, 1), nextT + BEAT * .5, .05, 2); // kenong
-      if (i === 15) gong(nextT + BEAT, .22);                  // gong ageng
-      if (i % 2 === 0) bel(nada(2, (n + [0, 2, 4, 3][(step >> 1) % 4]) % 7), nextT + BEAT * .25, .035, .9); // bonang
-      nextT += BEAT; step++;
-    }
-  }
-  function aktif() { return nyala && !stg.classList.contains('inport'); }
   function sinkron() {
     btn.textContent = 'Musik: ' + (nyala ? 'Nyala' : 'Mati');
+    const sm = document.getElementById('setMusik'); if (sm) sm.textContent = 'Musik: ' + (nyala ? 'Nyala' : 'Mati');
     if (!ac) return;
     master.gain.cancelScheduledValues(ac.currentTime);
-    master.gain.setTargetAtTime(aktif() ? .8 : 0, ac.currentTime, .6);
-    if (aktif() && !timer) { nextT = Math.max(nextT, ac.currentTime + .1); timer = setInterval(jadwal, 200); jadwal(); }
-    if (!aktif() && timer) { const t = timer; timer = null; setTimeout(() => { if (!timer) clearInterval(t); }, 2500); }
+    master.gain.setTargetAtTime(aktif() ? .7 : 0, ac.currentTime, .6);
+    if (aktif()) jalan();
   }
   function mulai() {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); master = ac.createGain(); master.gain.value = 0;
-      const r = ac.createConvolver(), n = ac.sampleRate * 2.2, b = ac.createBuffer(2, n, ac.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); }
-      r.buffer = b; const w = ac.createGain(); w.gain.value = .35;
-      master.connect(ac.destination); master.connect(r); r.connect(w); w.connect(ac.destination);
+      ac = new AC(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      muatAudio(ac, DATA).then(b => { buf = b; sinkron(); }).catch(() => {});
     }
     if (ac.state === 'suspended') ac.resume();
     sinkron();
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); nyala = !nyala; try { localStorage.setItem('kapal-musik', nyala ? '1' : '0'); } catch (x) {} mulai(); sinkron(); });
+  btn.addEventListener('click', e => { e.stopPropagation(); nyala = !nyala; try { localStorage.setItem('kapal-musik', nyala ? '1' : '0'); } catch (x) {} mulai(); sinkron(); if (window.musikTarung) window.musikTarung.atur(nyala); if (window.musikMenu) window.musikMenu.sinkron(); if (window.musikPelabuhan) window.musikPelabuhan.sinkron(); });
+  window.kapalMusikNyalaKah = () => nyala;
+  document.getElementById('setMusik').addEventListener('click', () => btn.click());
   const sentuh = () => { if (nyala && (!ac || ac.state !== 'running')) mulai(); };
   document.addEventListener('click', sentuh, true); document.addEventListener('keydown', sentuh, true); document.addEventListener('touchend', sentuh, true);
   window.kapalMusikNyala = () => { nyala = true; try { localStorage.setItem('kapal-musik', '1'); } catch (x) {} mulai(); };
   new MutationObserver(sinkron).observe(stg, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sinkron).observe(document.getElementById('tarung'), { attributes: true, attributeFilter: ['class'] });
   sinkron();
 }
 </script></body></html>
