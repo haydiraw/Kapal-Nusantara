@@ -1,0 +1,33 @@
+/* Story Mode: pop up dialog cerita dan pelabuhan terkunci di peta */
+.psr.dlg{z-index:8;align-items:flex-start;padding-top:5cqw}
+.dlg .kertas{max-width:52cqw;display:flex;flex-direction:column;gap:.6cqw}
+.dlg .dlg-teks{font-size:1.75cqw;line-height:1.55;margin:.2cqw 0 .6cqw;min-height:5.5cqw}
+.dlg .dlg-teks.narasi{font-style:italic;color:#4a3519}
+.dlg .tmbl{display:flex;justify-content:space-between;align-items:center}
+.dlg .tmbl small{font-size:1.2cqw;color:#5a4522}
+.dlg .tmbl .gulung{width:12cqw;font-size:1.6cqw;padding:.35cqw 1cqw;min-height:0}
+.gov .langkah{margin:.2cqw 0 0;padding-left:1.4cqw;font-size:1.45cqw;line-height:1.5}
+.gov .langkah li.sudah{text-decoration:line-through;opacity:.6}
+.hit.kunci{cursor:not-allowed}
+/* Rumah Gubernur di Story Mode: lebih ringkas agar muat di layar */
+.gov.cerita{padding-top:1.5cqw;padding-bottom:1.5cqw;gap:1cqw}
+.gov.cerita .atas{grid-template-columns:14cqw 1fr;gap:1.6cqw;padding:1.4cqw 2.2cqw}
+.gov.cerita .bingkai{width:14cqw;height:18cqw}
+.gov.cerita .ucap{font-size:1.35cqw;margin-bottom:.8cqw}
+.gov.cerita .lbl{font-size:1.2cqw}
+.gov.cerita .merah{font-size:1.6cqw;margin-bottom:.5cqw}
+.gov.cerita .langkah{font-size:1.3cqw;line-height:1.45}
+.gov.cerita .bawah{padding:1.2cqw 2.4cqw;gap:.8cqw}
+.gov.cerita .bawah .gulung{width:24cqw;font-size:1.45cqw;padding:.35cqw 1cqw;min-height:0}
+/* Pop up TUGAS: riwayat tugas */
+.tgs .tag.jalan{background:#b07a1a}.tgs .tag.selesai{background:#1f7a2e}
+.tgs .tag{width:6.4cqw}
+.tgs .kertas{max-width:46cqw}.tgs .tgs-baris{font-size:1.7cqw;margin:.4cqw 0 .3cqw}.tgs .tgs-baris .lbl{font-size:1.4cqw}.tgs .tgs-petunjuk{white-space:pre-line;font-size:1.45cqw;line-height:1.5;margin:0 0 .4cqw 1cqw;font-style:italic}.tgs [hidden]{display:none}
+.tgs .ket{display:block;font-size:1.15cqw;color:#5a4522;font-style:italic}
+/* Animasi gembok terbuka */
+#peta .gembok{transform-box:fill-box;transform-origin:50% 100%}
+#peta .gembok.buka{animation:gembokBuka 2.1s ease-in forwards}
+@keyframes gembokBuka{0%{transform:rotate(0)}8%{transform:rotate(-14deg)}16%{transform:rotate(12deg)}24%{transform:rotate(-10deg)}32%{transform:rotate(8deg)}40%{transform:rotate(0) scale(1.15)}55%{transform:translateY(-6px) scale(1.25);opacity:1}100%{transform:translateY(-26px) scale(.6);opacity:0}}
+#peta .cincin{transform-box:fill-box;transform-origin:50% 50%;animation:cincinBuka 1.6s ease-out .8s both}
+@keyframes cincinBuka{from{transform:scale(.8);opacity:1}to{transform:scale(4.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#peta .gembok.buka,#peta .cincin{animation:none}}

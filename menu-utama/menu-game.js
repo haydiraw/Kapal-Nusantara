@@ -6,12 +6,13 @@ const bacaSlot = n => { try { const d = JSON.parse(localStorage.getItem(slotKey(
 function mnuTampil(m) {
   tutupCara(); mnuMode = m; timpa = 0; $('cr').classList.remove('open'); $('yk').classList.remove('open'); ykSlot = 0;
   const daftar = m === 'simpan' || m === 'muat';
-  $('mnuAwal').hidden = m !== 'awal'; $('mnuSetting').hidden = m !== 'setting'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar);
+  $('mnuAwal').hidden = m !== 'awal'; $('mnuSetting').hidden = m !== 'setting'; $('mnuKarakter').hidden = m !== 'karakter'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar);
   mnu.classList.toggle('awal', mnuAsal === 'awal');
   $('mnuPesan').textContent = '';
   if (m === 'utama') { $('mnuLanjut').focus(); return; }
   if (m === 'awal') { $('awlBebas').focus(); return; }
   if (m === 'setting') { $('awlSetting').focus(); return; }
+  if (m === 'karakter') { $('krkHasyim').focus(); return; }
   $('mnuJudul').textContent = m === 'simpan' ? 'Save Game' : 'Load Game';
   daftarSlot();
   const b = $('mnuDaftar').querySelector('button:not(:disabled)'); (b || $('mnuKembali')).focus();
@@ -69,4 +70,4 @@ $('mnuKembali').addEventListener('click', () => { const m = mnuMode; if (mnuAsal
 $('mnuKeluar').addEventListener('click', openAwal);
 portEl.addEventListener('click', e => { if (inPort && e.target.closest('[data-menu="utama"]')) openMenu(); });
 portEl.addEventListener('keydown', e => { if (inPort && (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-menu="utama"]')) { e.preventDefault(); openMenu(); } });
-addEventListener('keydown', e => { if (e.key === 'Escape' && mnu.classList.contains('open')) { if (mnuMode === 'simpan' || mnuMode === 'muat') $('mnuKembali').click(); else if (mnuMode === 'setting') $('setKembali').click(); else if (mnuMode === 'utama') closeMenu(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && mnu.classList.contains('open')) { if (mnuMode === 'simpan' || mnuMode === 'muat') $('mnuKembali').click(); else if (mnuMode === 'setting') $('setKembali').click(); else if (mnuMode === 'karakter') $('krkKembali').click(); else if (mnuMode === 'utama') closeMenu(); } });
