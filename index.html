@@ -1055,44 +1055,33 @@ const IKON_MERIAM = warna => `<path d="M8 50 L22 30 L46 30 L54 50Z" fill="${warn
 const trg = $('tarung'), trgSvg = $('trgSvg');
 let T = null; // keadaan pertempuran
 
-// Memuat file musik dari folder audio/ (dimuat saat dibutuhkan, tidak ikut tertanam di index.html)
-function muatAudio(ac, path) {
-  return fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.arrayBuffer(); })
-    .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)));
+// Pemutar musik latar memakai elemen <audio> (berfungsi di Vercel, di artifact, dan saat file dibuka langsung dari komputer).
+// File musik ada di folder audio/ dan baru dimuat saat dibutuhkan.
+function buatMusik(path, volMaks) {
+  const el = new Audio(); el.src = path; el.loop = true; el.preload = 'none'; el.volume = 0;
+  let target = 0, timer = null;
+  const langkah = () => {
+    const d = target - el.volume;
+    if (Math.abs(d) < .03) { el.volume = target; clearInterval(timer); timer = null; if (target === 0) el.pause(); return; }
+    el.volume = Math.max(0, Math.min(1, el.volume + Math.sign(d) * .03));
+  };
+  return {
+    el,
+    nyala() { target = volMaks; if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); } if (!timer) timer = setInterval(langkah, 40); },
+    mati() { target = 0; if (!el.paused && !timer) timer = setInterval(langkah, 40); },
+    ulang() { try { el.currentTime = 0; } catch (e) {} },
+    main: () => !el.paused
+  };
 }
+const musikNyalaKah = () => { if (window.kapalMusikNyalaKah) return window.kapalMusikNyalaKah(); try { return localStorage.getItem('kapal-musik') !== '0'; } catch (e) { return true; } };
 // Backsound pertarungan: Gamelan 9 Songo mulai detik ke-17 sampai selesai, diputar berulang selama pertarungan
 const musikTarung = window.musikTarung = (() => {
-  const DATA = 'audio/tarung.mp3';
-  let ac = null, buf = null, muat = null, src = null, g = null;
-  const siap = () => {
-    if (muat) return muat;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
-    ac = new AC();
-    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
-    return muat;
-  };
+  const m = buatMusik('audio/tarung.mp3', .7);
   let mau = false;
-  function putar() {
-    mau = true;
-    if (window.kapalMusikNyalaKah && !window.kapalMusikNyalaKah()) return;
-    siap().then(() => {
-      if (!mau || !buf || src) return;
-      if (ac.state === 'suspended') ac.resume();
-      src = ac.createBufferSource(); g = ac.createGain();
-      src.buffer = buf; src.loop = true; src.loopStart = .05; src.loopEnd = buf.duration;
-      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.7, ac.currentTime + .8);
-      src.connect(g).connect(ac.destination); src.start(0, .05);
-    });
-  }
-  function henti() {
-    mau = false; if (!src) return;
-    const s = src, gg = g; src = null; g = null;
-    gg.gain.cancelScheduledValues(ac.currentTime); gg.gain.setValueAtTime(gg.gain.value, ac.currentTime); gg.gain.linearRampToValueAtTime(0, ac.currentTime + .6);
-    setTimeout(() => { try { s.stop(); } catch (e) {} }, 700);
-  }
-  // Ikuti tombol Musik: dimatikan saat musik Mati, dinyalakan lagi bila masih bertarung
-  const atur = nyala => { if (!mau) return; if (nyala) putar(); else { const m = mau; henti(); mau = m; } };
-  return { siap, putar, henti, atur };
+  const putar = () => { mau = true; if (!musikNyalaKah()) return; m.ulang(); m.nyala(); };
+  const henti = () => { mau = false; m.mati(); };
+  const atur = nyala => { if (!mau) return; if (nyala) m.nyala(); else m.mati(); };
+  return { putar, henti, atur, siap() {} };
 })();
 function bukaTarung(selesai) {
   musikTarung.putar();
@@ -2293,7 +2282,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && crEl.classList.cont
   tampilSuara();
   const bunyi = () => {
     if (!suaraNyala) return;
-    siap(); if (!buf) return;
+    siap();
+    if (!buf) { const a = new Audio(SFX_HOVER); a.volume = vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }  // cadangan bila Web Audio belum siap
     const main = () => { const src = ac.createBufferSource(), g = ac.createGain();
     src.buffer = buf; g.gain.value = vol; src.connect(g).connect(ac.destination); src.start(); };
     if (ac.state !== 'running') { ac.resume().then(main).catch(() => {}); return; }
@@ -2313,75 +2303,25 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && crEl.classList.cont
 }
 // Backsound Menu Utama: "Nusantara - Tanah Leluhur" (0:00-1:31), berulang selama Menu Utama terbuka
 const musikMenu = window.musikMenu = (() => {
-  const DATA = 'audio/menu.mp3';
-  let ac = null, buf = null, muat = null, src = null, g = null;
-  const siap = () => {
-    if (muat) return muat;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
-    ac = new AC();
-    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
-    return muat;
-  };
-  const dimenuUtama = () => { const m = document.getElementById('mnu'); return m.classList.contains('open') && m.classList.contains('awal'); };
-  const nyalaKah = () => !window.kapalMusikNyalaKah || window.kapalMusikNyalaKah();
-  function henti() {
-    if (!src) return;
-    const s = src, gg = g; src = null; g = null;
-    gg.gain.cancelScheduledValues(ac.currentTime); gg.gain.setValueAtTime(gg.gain.value, ac.currentTime); gg.gain.linearRampToValueAtTime(0, ac.currentTime + .6);
-    setTimeout(() => { try { s.stop(); } catch (e) {} }, 700);
-  }
-  function sinkron() {
-    if (!dimenuUtama() || !nyalaKah()) { henti(); return; }
-    siap().then(() => {
-      if (!buf || src || !dimenuUtama() || !nyalaKah()) return;
-      if (ac.state === 'suspended') ac.resume();
-      if (ac.state !== 'running') return;  // menunggu klik pertama (aturan browser)
-      src = ac.createBufferSource(); g = ac.createGain();
-      src.buffer = buf; src.loop = true;
-      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.7, ac.currentTime + 1);
-      src.connect(g).connect(ac.destination); src.start();
-    });
-  }
+  const m = buatMusik('audio/menu.mp3', .7);
+  const dimenuUtama = () => { const e = document.getElementById('mnu'); return e.classList.contains('open') && e.classList.contains('awal'); };
+  const sinkron = () => { if (dimenuUtama() && musikNyalaKah()) m.nyala(); else m.mati(); };
   new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
-  // Browser baru mengizinkan suara setelah klik/tombol pertama, jadi coba lagi di sana
-  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { siap(); if (ac && ac.state === 'suspended') ac.resume().then(sinkron); else sinkron(); }, { passive: true }));
-  siap().then(sinkron);
-  return { sinkron, henti };
+  // Browser baru mengizinkan suara setelah klik/tombol pertama
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (!m.main()) sinkron(); }, { passive: true }));
+  sinkron();
+  return { sinkron };
 })();
 $('awlPengaturan').addEventListener('click', () => mnuTampil('setting'));
 $('setKembali').addEventListener('click', () => { mnuTampil('awal'); $('awlPengaturan').focus(); });
 // Backsound pelabuhan: "Yen Ing Tawang Ono Lintang" versi penuh, berulang selama di halaman pelabuhan
 const musikPelabuhan = window.musikPelabuhan = (() => {
-  const DATA = 'audio/pelabuhan.mp3';
-  let ac = null, buf = null, muat = null, src = null, g = null;
-  const siap = () => {
-    if (muat) return muat;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return (muat = Promise.resolve());
-    ac = new AC();
-    muat = muatAudio(ac, DATA).then(b => { buf = b; }).catch(() => {});
-    return muat;
-  };
-  const diPelabuhan = () => document.querySelector('.stage').classList.contains('inport');
-  const nyalaKah = () => !window.kapalMusikNyalaKah || window.kapalMusikNyalaKah();
-  const menuAwal = () => { const m = document.getElementById('mnu'); return m.classList.contains('open') && m.classList.contains('awal'); };
-  const boleh = () => diPelabuhan() && nyalaKah() && !menuAwal();
-  function volume(v) { if (g) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(v, ac.currentTime, .5); } }
-  function sinkron() {
-    if (!boleh()) { volume(0); return; }
-    siap().then(() => {
-      if (!buf || !boleh()) return;
-      if (ac.state === 'suspended') ac.resume();
-      if (ac.state !== 'running') return;  // menunggu klik pertama (aturan browser)
-      if (!src) {
-        src = ac.createBufferSource(); g = ac.createGain(); g.gain.value = 0;
-        src.buffer = buf; src.loop = true; src.connect(g).connect(ac.destination); src.start();
-      }
-      volume(.7);
-    });
-  }
+  const m = buatMusik('audio/pelabuhan.mp3', .7);
+  const boleh = () => { const e = document.getElementById('mnu'); return document.querySelector('.stage').classList.contains('inport') && musikNyalaKah() && !(e.classList.contains('open') && e.classList.contains('awal')); };
+  const sinkron = () => { if (boleh()) m.nyala(); else m.mati(); };
   new MutationObserver(sinkron).observe(document.querySelector('.stage'), { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
-  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (boleh()) { siap(); if (ac && ac.state === 'suspended') ac.resume().then(sinkron); else sinkron(); } }, { passive: true }));
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, () => { if (boleh() && !m.main()) sinkron(); }, { passive: true }));
   return { sinkron };
 })();
 function tampilSetting() { $('awlSetting').textContent = 'Mode: ' + (kesulitan === 'susah' ? 'Susah' : 'Normal'); }
@@ -2404,38 +2344,22 @@ openAwal();
 // Backsound peta: "Gending Temanten - Kebo Giro" (0:00-2:11), diputar berulang selama di halaman peta
 {
   const stg = document.querySelector('.stage'), btn = document.getElementById('musik');
-  const DATA = 'audio/peta.mp3';
-  let ac = null, master = null, buf = null, src = null, nyala = true;
+  const m = buatMusik('audio/peta.mp3', .7);
+  let nyala = true;
   try { nyala = localStorage.getItem('kapal-musik') !== '0'; } catch (e) {}
   function aktif() { return nyala && !stg.classList.contains('inport') && !document.getElementById('tarung').classList.contains('open') && !(document.getElementById('mnu').classList.contains('open') && document.getElementById('mnu').classList.contains('awal')); }
-  function jalan() {
-    // mulai memutar (berulang) sekali, lalu cukup atur volume
-    if (src || !buf || !ac) return;
-    src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(master); src.start();
-  }
   function sinkron() {
     btn.textContent = 'Musik: ' + (nyala ? 'Nyala' : 'Mati');
     const sm = document.getElementById('setMusik'); if (sm) sm.textContent = 'Musik: ' + (nyala ? 'Nyala' : 'Mati');
-    if (!ac) return;
-    master.gain.cancelScheduledValues(ac.currentTime);
-    master.gain.setTargetAtTime(aktif() ? .7 : 0, ac.currentTime, .6);
-    if (aktif()) jalan();
+    if (aktif()) m.nyala(); else m.mati();
   }
-  function mulai() {
-    if (!ac) {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-      muatAudio(ac, DATA).then(b => { buf = b; sinkron(); }).catch(() => {});
-    }
-    if (ac.state === 'suspended') ac.resume();
-    sinkron();
-  }
-  btn.addEventListener('click', e => { e.stopPropagation(); nyala = !nyala; try { localStorage.setItem('kapal-musik', nyala ? '1' : '0'); } catch (x) {} mulai(); sinkron(); if (window.musikTarung) window.musikTarung.atur(nyala); if (window.musikMenu) window.musikMenu.sinkron(); if (window.musikPelabuhan) window.musikPelabuhan.sinkron(); });
+  const semua = () => { sinkron(); if (window.musikTarung) window.musikTarung.atur(nyala); if (window.musikMenu) window.musikMenu.sinkron(); if (window.musikPelabuhan) window.musikPelabuhan.sinkron(); };
+  btn.addEventListener('click', e => { e.stopPropagation(); nyala = !nyala; try { localStorage.setItem('kapal-musik', nyala ? '1' : '0'); } catch (x) {} semua(); });
   window.kapalMusikNyalaKah = () => nyala;
   document.getElementById('setMusik').addEventListener('click', () => btn.click());
-  const sentuh = () => { if (nyala && (!ac || ac.state !== 'running')) mulai(); };
+  const sentuh = () => { if (aktif() && !m.main()) sinkron(); };
   document.addEventListener('click', sentuh, true); document.addEventListener('keydown', sentuh, true); document.addEventListener('touchend', sentuh, true);
-  window.kapalMusikNyala = () => { nyala = true; try { localStorage.setItem('kapal-musik', '1'); } catch (x) {} mulai(); };
+  window.kapalMusikNyala = () => { nyala = true; try { localStorage.setItem('kapal-musik', '1'); } catch (x) {} semua(); };
   new MutationObserver(sinkron).observe(stg, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sinkron).observe(document.getElementById('mnu'), { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sinkron).observe(document.getElementById('tarung'), { attributes: true, attributeFilter: ['class'] });
