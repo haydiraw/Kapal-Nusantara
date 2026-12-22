@@ -13,7 +13,7 @@ function mnuTampil(m) {
   if (m === 'awal') { $('awlBebas').focus(); return; }
   if (m === 'setting') { $('awlSetting').focus(); return; }
   if (m === 'karakter') { $('krkHasyim').focus(); return; }
-  $('mnuJudul').textContent = m === 'simpan' ? 'Save Game' : 'Load Game';
+  $('mnuJudul').textContent = m === 'simpan' ? 'Simpan Permainan' : 'Muat Permainan';
   daftarSlot();
   const b = $('mnuDaftar').querySelector('button:not(:disabled)'); (b || $('mnuKembali')).focus();
 }

@@ -1,6 +1,7 @@
 // Bengkel Kapal: Perbaiki Kapal, Beli Kapal, Senjata (meriam).
 // ---------- Bengkel Kapal ----------
 const byd = $('byd');
+$('bydPotret').innerHTML = svgPotret('Tukang Kapal');
 function openBengkel() {
   const p = byId[st.port];
   let h = 0; for (const c of st.port) h = (h * 31 + c.charCodeAt(0)) >>> 0;

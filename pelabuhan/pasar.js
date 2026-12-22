@@ -2,12 +2,14 @@
 // ---------- Pasar ----------
 const ikonBarang = b => IKON_BARANG[b.id] ? `<span class="ik gbr" style="background-image:url(&quot;${IKON_BARANG[b.id]}&quot;)"></span>` : `<span class="ik" style="background:${b.warna}"></span>`;
 function barangTampil(b) {
-  if (PORT_JUAL[b.id] && !PORT_JUAL[b.id].includes(st.port)) return false;
+  // Bandar di PORT_TERIMA hanya menerima barang dari kapal: tampil saat dibawa, tidak muncul di mode Beli
+  if (PORT_JUAL[b.id] && !PORT_JUAL[b.id].includes(st.port)) return mode !== 'beli' && (PORT_TERIMA[b.id] || []).includes(st.port) && (st.muatan[b.id] || 0) > 0;
   if (AWAL.includes(b.id) || (st.muatan[b.id] || 0) > 0) return true;
   if (st.mode === 'cerita' && st.cerita) return (st.cerita.tahap - 1) >= (BUKA_CERITA[b.id] ?? 99);
   if ((st.mode || 'bebas') === 'bebas') return Math.floor((st.week - 1) / 4) >= (BUKA_BEBAS[b.id] ?? 0);
   return st.dikenal.includes(b.id);
 }
+const hargaBeli = (port, b) => Math.round(hargaDi(port, b) * diskonBeli(b.id));
 const hargaJual = (port, b) => Math.round(hargaDi(port, b) * bonusJual());
 function hargaDi(port, b) {
   const bulan = Math.floor((st.week - 1) / 4);
@@ -22,11 +24,19 @@ function warnaHarga(b) {
 }
 function renderPasar() {
   const beli = mode !== 'utama';
-  $('psrHead').innerHTML = '<th>Barang</th><th>Harga</th><th>Dimiliki</th>' + (beli ? '<th class="k"></th>' : '');
+  // Tampilan utama: harga beli rata-rata dan perkiraan untung kalau semua barang itu dijual di sini
+  const f = n => n.toLocaleString('id-ID');
+  const untung = b => {
+    const q = st.muatan[b.id] || 0, m = st.modal[b.id];
+    if (!q || m == null) return '<td class="n">-</td><td class="n">-</td>';
+    const u = Math.round(q * (hargaJual(st.port, b) - m));
+    return `<td class="n">${f(Math.round(m))}</td><td class="n ${u < 0 ? 'rugi' : u > 0 ? 'untung' : ''}">${u > 0 ? '+' : ''}${f(u)}</td>`;
+  };
+  $('psrHead').innerHTML = '<th>Barang</th><th>Harga</th><th>Dimiliki</th>' + (beli ? '<th class="k"></th>' : '<th>Harga beli Anda</th><th>Perkiraan untung</th>');
   const ktrl = b => beli ? `<td class="k"><div class="atur"><button class="panah" data-a="-" data-id="${b.id}" aria-label="Kurangi ${b.nama}">◀</button><input class="jml" data-id="${b.id}" inputmode="numeric" aria-label="Jumlah ${b.nama}" value="${jml[b.id] || ''}" placeholder="0"><button class="panah" data-a="+" data-id="${b.id}" aria-label="Tambah ${b.nama}">▶</button><button class="maks" data-a="max" data-id="${b.id}" aria-label="Jumlah maksimum ${b.nama}">MAKS</button></div></td>` : '';
-  const rows = BARANG.filter(barangTampil).map(b => `<tr class="${beli ? '' : 'brg'}${!beli && pilih === b.id ? ' pilih' : ''}" data-id="${b.id}"${beli ? '' : ' tabindex="0"'}><td>${ikonBarang(b)}${b.nama}</td><td class="n${warnaHarga(b)}">${(mode === 'jual' ? hargaJual(st.port, b) : hargaDi(st.port, b)).toLocaleString('id-ID')}</td><td class="n">${st.muatan[b.id] || 0}</td>${ktrl(b)}</tr>`);
+  const rows = BARANG.filter(barangTampil).map(b => `<tr class="${beli ? '' : 'brg'}${!beli && pilih === b.id ? ' pilih' : ''}" data-id="${b.id}"${beli ? '' : ' tabindex="0"'}><td>${ikonBarang(b)}${b.nama}</td><td class="n${warnaHarga(b)}">${(mode === 'jual' ? hargaJual(st.port, b) : hargaBeli(st.port, b)).toLocaleString('id-ID')}</td><td class="n">${st.muatan[b.id] || 0}</td>${beli ? ktrl(b) : untung(b)}</tr>`);
   const sisa = Math.max(0, 9 - rows.length);
-  for (let i = 0; i < sisa; i++) rows.push('<tr class="kunci"><td>???</td><td></td><td></td>' + (beli ? '<td class="k"></td>' : '') + '</tr>');
+  for (let i = 0; i < sisa; i++) rows.push('<tr class="kunci"><td>???</td><td></td><td></td>' + (beli ? '<td class="k"></td>' : '<td></td><td></td>') + '</tr>');
   $('psrIsi').innerHTML = rows.join('');
   const u = terpakai();
   $('psrMuat').textContent = `Muatan: ${u} / ${kapasitas()}`;
@@ -36,7 +46,7 @@ function renderPasar() {
   if (beli) ringkasBeli();
 }
 // ----- mode Beli -----
-const rencana = () => { let n = 0, biaya = 0; for (const [id, q] of Object.entries(jml)) { n += q; biaya += q * (mode === 'jual' ? hargaJual : hargaDi)(st.port, BARANG.find(b => b.id === id)); } return { n, biaya }; };
+const rencana = () => { let n = 0, biaya = 0; for (const [id, q] of Object.entries(jml)) { n += q; biaya += q * (mode === 'jual' ? hargaJual : hargaBeli)(st.port, BARANG.find(b => b.id === id)); } return { n, biaya }; };
 function ringkasBeli() {
   const u = terpakai(), r = rencana(), jual = mode === 'jual';
   const tetap = jual ? u - r.n : u, ubah = jual ? r.n : Math.min(r.n, kapasitas() - u);
@@ -51,9 +61,9 @@ function ringkasBeli() {
 }
 function maksUntuk(id) {
   if (mode === 'jual') return st.muatan[id] || 0;
-  const h = hargaDi(st.port, BARANG.find(b => b.id === id));
+  const h = hargaBeli(st.port, BARANG.find(b => b.id === id));
   const lain = { ...jml }; delete lain[id];
-  let n = 0, biaya = 0; for (const [k, q] of Object.entries(lain)) { n += q; biaya += q * hargaDi(st.port, BARANG.find(b => b.id === k)); }
+  let n = 0, biaya = 0; for (const [k, q] of Object.entries(lain)) { n += q; biaya += q * hargaBeli(st.port, BARANG.find(b => b.id === k)); }
   return Math.max(0, Math.min(Math.floor((st.uang - biaya) / h), kapasitas() - terpakai() - n));
 }
 function setJml(id, q, render) {
@@ -93,7 +103,7 @@ $('psrBeliKapal').addEventListener('click', () => {
   if (r.biaya > st.uang || terpakai() + r.n > kapasitas()) return pesan('Uang atau ruang palka tidak cukup.');
   st.uang -= r.biaya;
   for (const [id, q] of Object.entries(jml)) {
-    const h = hargaDi(st.port, BARANG.find(b => b.id === id)), ada = st.muatan[id] || 0;
+    const h = hargaBeli(st.port, BARANG.find(b => b.id === id)), ada = st.muatan[id] || 0;
     st.modal[id] = ((st.modal[id] ?? h) * ada + h * q) / (ada + q);
     st.muatan[id] = ada + q;
     catatDagang('beli', id, q);
@@ -118,7 +128,7 @@ $('psrJualSemua').addEventListener('click', () => {
 // ---------- Riwayat jual beli ----------
 function catatDagang(jenis, id, q) {
   st.dagang = st.dagang || [];
-  st.dagang.push({ jenis, port: st.port, id, q, harga: q * (jenis === 'jual' ? hargaJual : hargaDi)(st.port, BARANG.find(b => b.id === id)), w: st.week });
+  st.dagang.push({ jenis, port: st.port, id, q, harga: q * (jenis === 'jual' ? hargaJual : hargaBeli)(st.port, BARANG.find(b => b.id === id)), w: st.week });
 }
 const rwy = $('rwy');
 function openRiwayat() {
@@ -143,7 +153,10 @@ function openPasar() {
   $('psrPesan').textContent = 'Tekan Beli atau Jual.';
   renderPasar(); tip.style.display = 'none'; psr.classList.add('open'); $('psrPergi').focus();
 }
-function closePasar() { psr.classList.remove('open'); }
+function closePasar() {
+  const tadiBuka = psr.classList.contains('open'); psr.classList.remove('open');
+  if (tadiBuka && inPort) ceritaPasar();  // adegan cerita setelah barang misi terjual
+}
 function pesan(t) { $('psrPesan').textContent = t; }
 $('psrIsi').addEventListener('click', e => { const r = e.target.closest('tr.brg'); if (r) { pilih = r.dataset.id; renderPasar(); pesan('Dipilih: ' + BARANG.find(b => b.id === pilih).nama); } });
 $('psrIsi').addEventListener('keydown', e => { const r = e.target.closest('tr.brg'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });

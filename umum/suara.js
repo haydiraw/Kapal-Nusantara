@@ -1,21 +1,28 @@
 // Semua suara: musik latar (Menu Utama, peta, pelabuhan, pertarungan) dan efek suara hover, tombol Musik/Suara.
 // Pemutar musik latar memakai elemen <audio> (berfungsi di Vercel, di artifact, dan saat file dibuka langsung dari komputer).
 // File musik ada di folder audio/ dan baru dimuat saat dibutuhkan.
+// redam: musik latar dikecilkan sementara saat musik momen (misi selesai, pelabuhan baru) diputar
+let redamMusik = 1;
+const musikLatar = [];
+function redamkan(v) { redamMusik = v; for (const m of musikLatar) m.sesuaikan(); }
 function buatMusik(path, volMaks) {
   const el = new Audio(); el.src = path; el.loop = true; el.preload = 'none'; el.volume = 0;
   let target = 0, timer = null;
   const langkah = () => {
-    const d = target - el.volume;
-    if (Math.abs(d) < .03) { el.volume = target; clearInterval(timer); timer = null; if (target === 0) el.pause(); return; }
+    const tuju = target * redamMusik, d = tuju - el.volume;
+    if (Math.abs(d) < .03) { el.volume = tuju; clearInterval(timer); timer = null; if (target === 0) el.pause(); return; }
     el.volume = Math.max(0, Math.min(1, el.volume + Math.sign(d) * .03));
   };
-  return {
+  const alat = {
     el,
+    sesuaikan() { if (!el.paused && !timer) timer = setInterval(langkah, 40); },
     nyala() { target = volMaks; if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); } if (!timer) timer = setInterval(langkah, 40); },
     mati() { target = 0; if (!el.paused && !timer) timer = setInterval(langkah, 40); },
     ulang() { try { el.currentTime = 0; } catch (e) {} },
     main: () => !el.paused
   };
+  musikLatar.push(alat);
+  return alat;
 }
 const musikNyalaKah = () => { if (window.kapalMusikNyalaKah) return window.kapalMusikNyalaKah(); try { return localStorage.getItem('kapal-musik') !== '0'; } catch (e) { return true; } };
 // Backsound pertarungan: Gamelan 9 Songo mulai detik ke-17 sampai selesai, diputar berulang selama pertarungan
@@ -26,6 +33,31 @@ const musikTarung = window.musikTarung = (() => {
   const henti = () => { mau = false; m.mati(); };
   const atur = nyala => { if (!mau) return; if (nyala) m.nyala(); else m.mati(); };
   return { putar, henti, atur, siap() {} };
+})();
+// Musik momen: diputar sekali. menang/kalah = akhir pertarungan, misi = misi selesai, pelabuhan = pelabuhan baru terbuka
+const musikMomen = window.musikMomen = (() => {
+  const VOL = .8, FILE = { menang: 'audio/menang.mp3', kalah: 'audio/kalah.mp3', misi: 'audio/misi.mp3', pelabuhan: 'audio/pelabuhan-baru.mp3' };
+  const el = {}, timer = {};
+  let kini = null;
+  const ambil = n => { if (!el[n]) { const a = el[n] = new Audio(); a.src = FILE[n]; a.preload = 'auto'; a.addEventListener('ended', () => { if (kini === n) { kini = null; redamkan(1); } }); } return el[n]; };
+  const siap = () => { for (const n of Object.keys(FILE)) ambil(n); };
+  // berhenti dengan mengecil pelan, supaya tidak terpotong kasar
+  const henti = () => {
+    if (!kini) return;
+    const n = kini, a = el[n]; kini = null; redamkan(1);
+    clearInterval(timer[n]);
+    timer[n] = setInterval(() => { if (a.volume > .05) a.volume = Math.max(0, a.volume - .05); else { clearInterval(timer[n]); a.pause(); } }, 40);
+  };
+  const putar = n => {
+    henti();
+    if (!musikNyalaKah()) return;
+    const a = ambil(n); clearInterval(timer[n]); kini = n; redamkan(.15);
+    try { a.currentTime = 0; } catch (e) {}
+    a.volume = VOL;
+    const p = a.play(); if (p && p.catch) p.catch(() => { if (kini === n) { kini = null; redamkan(1); } });
+  };
+  addEventListener('pointerdown', siap, { once: true, passive: true });
+  return { putar, henti };
 })();
 // Efek suara saat kursor berpindah ke tombol atau bangunan yang bisa ditekan
 {
@@ -58,7 +90,30 @@ const musikTarung = window.musikTarung = (() => {
     const src = ac.createBufferSource(), g = ac.createGain();
     src.buffer = buf; g.gain.value = vol; src.connect(g).connect(ac.destination); src.start();
   };
-  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { siap(); if (ac && ac.state === 'suspended') ac.resume(); }, { once: false, passive: true }));
+  // Efek pertarungan: efekSuara('meriam' | 'kena', keras 0-1, posisi kiri -1 sampai kanan 1)
+  const bufTarung = {}, akhirBunyi = {}, varAkhir = {};
+  let muatTarung = null;
+  const siapTarung = () => {
+    if (muatTarung || !ac) return;
+    muatTarung = true;
+    for (const [n, daftar] of Object.entries(SFX_TARUNG)) { bufTarung[n] = []; daftar.forEach(b64 => {
+      const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      ac.decodeAudioData(u8.buffer, b => bufTarung[n].push(b), () => {}); }); }
+  };
+  window.efekSuara = (nama, keras = 1, posisi = 0) => {
+    if (!suaraNyala) return;
+    siap(); siapTarung();
+    const b = bufTarung[nama]; if (!ac || ac.state !== 'running' || !b || !b.length) return;
+    if (ac.currentTime - (akhirBunyi[nama] ?? -1) < .05) return;  // dua bunyi sama persis bersamaan cukup satu
+    akhirBunyi[nama] = ac.currentTime;
+    let i = Math.floor(Math.random() * b.length); if (b.length > 1 && i === varAkhir[nama]) i = (i + 1) % b.length; varAkhir[nama] = i;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = b[i]; src.playbackRate.value = .93 + Math.random() * .14; g.gain.value = keras * (.9 + Math.random() * .1);
+    src.connect(g);
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-.7, Math.min(.7, posisi)); g.connect(p).connect(ac.destination); } else g.connect(ac.destination);
+    src.start();
+  };
+  ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { siap(); siapTarung(); if (ac && ac.state === 'suspended') ac.resume(); }, { once: false, passive: true }));
   // Semua yang bisa ditekan: tombol, bangunan pelabuhan, menu kiri, titik pelabuhan di peta, kapal bajak laut, baris tabel pasar
   const BISA = 'button, [role="button"], .bangunan, .menu-btn, .hit, .trg-tombol, .trg-musuh, .tbl tr.brg, a[href]';
   document.addEventListener('pointerover', e => {
@@ -109,7 +164,7 @@ const musikPelabuhan = window.musikPelabuhan = (() => {
     const sm = document.getElementById('setMusik'); if (sm) sm.textContent = 'Musik: ' + (nyala ? 'Nyala' : 'Mati');
     if (aktif()) m.nyala(); else m.mati();
   }
-  const semua = () => { sinkron(); if (window.musikTarung) window.musikTarung.atur(nyala); if (window.musikMenu) window.musikMenu.sinkron(); if (window.musikPelabuhan) window.musikPelabuhan.sinkron(); };
+  const semua = () => { sinkron(); if (!nyala) musikMomen.henti(); if (window.musikTarung) window.musikTarung.atur(nyala); if (window.musikMenu) window.musikMenu.sinkron(); if (window.musikPelabuhan) window.musikPelabuhan.sinkron(); };
   btn.addEventListener('click', e => { e.stopPropagation(); nyala = !nyala; try { localStorage.setItem('kapal-musik', nyala ? '1' : '0'); } catch (x) {} semua(); });
   window.kapalMusikNyalaKah = () => nyala;
   document.getElementById('setMusik').addEventListener('click', () => btn.click());

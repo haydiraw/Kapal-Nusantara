@@ -24,7 +24,7 @@
 .mnu .pilih-judul{margin:0;text-align:center;font-weight:bold;font-size:1.7cqw}
 .mnu .karakter{display:flex;gap:1.6cqw;justify-content:center}
 .mnu .kartu{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:.7cqw .7cqw .9cqw;min-height:0;background:linear-gradient(#f6dc8a,#e8c060 55%,#c99a3a);color:#2b1d0e;border:.2cqw solid #3e2a12;border-radius:.6cqw;box-shadow:0 .2cqw 0 #8a6a2a;font-family:Georgia,serif;cursor:pointer}
-.mnu .kartu .potret{width:100%;height:auto;display:block;border:.15cqw solid #3e2a12;border-radius:.3cqw}
+.mnu .kartu .potret{width:100%;height:auto;aspect-ratio:160/180;display:block;border:.15cqw solid #3e2a12;border-radius:.3cqw}
 .mnu .kartu b{font-size:1.7cqw}.mnu .kartu small{font-size:1.1cqw;font-style:italic}
 .mnu .kartu:hover:not(:disabled),.mnu .kartu:focus-visible{filter:brightness(1.1);outline:.2cqw solid #2b1d0e;outline-offset:.15cqw}
 .mnu .kartu:disabled{background:linear-gradient(#cfcabb,#aaa597);color:#4a4639;cursor:not-allowed;box-shadow:none}

@@ -11,6 +11,7 @@ function renderBank() {
   $('bnkSetor').disabled = !angkaDari($('bnkSetorJml'));
   $('bnkTarik').disabled = !angkaDari($('bnkTarikJml'));
 }
+$('bnkPotret').innerHTML = svgPotret('Penjaga Bank');
 function openBank() {
   const p = byId[st.port];
   let h = 0; for (const c of st.port) h = (h * 31 + c.charCodeAt(0)) >>> 0;

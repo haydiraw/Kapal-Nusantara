@@ -29,7 +29,8 @@ function kapalAwalAcak() { return 'Kapal Kecil ' + (Math.random() < .5 ? 'Barang
 if (!st.kapal.length) { st.kapal = [kapalAwalAcak()]; save(); }
 // Nyawa (kekuatan lambung) kapal saat ini. st.hp kosong = penuh.
 function kapalKini() { return KAPAL.find(x => x.id === st.kapal[st.kapal.length - 1]) || KAPAL[0]; }
-function lambungMaks(k = kapalKini()) { const kh = KHUSUS[k.jenis]; return Math.round(k.lambung * (kh.stat === 'lambung' ? 1 + kh.persen / 100 : 1)); }
+// Lambung maksimal: bawaan kapal + bonus jenis khusus; Mahkota Retak menambah 30% nyawa lambung
+function lambungMaks(k = kapalKini()) { const kh = KHUSUS[k.jenis]; return Math.round(k.lambung * (kh.stat === 'lambung' ? 1 + kh.persen / 100 : 1) * (punyaEfek('mahkota') ? 1.3 : 1)); }
 // Keterangan kemampuan khusus kapal (dipakai di menu KAPAL dan Jimat Kapal di menu MUATAN)
 function teksKhusus(k = kapalKini()) {
   const kh = KHUSUS[k.jenis], dasar = k[kh.stat], tambah = Math.round(dasar * kh.persen / 100), f = n => n.toLocaleString('id-ID');
@@ -43,8 +44,14 @@ function muatanKini() {
 // Meriam yang dimiliki (dibeli di Bengkel > Senjata); tidak boleh melebihi Meriam Maksimal kapal
 // Bunga bank per bulan: dasar 1%, ditambah efek barang muatan (Cincin +1%)
 const bungaBank = () => BUNGA + ((st.perlengkapan || []).some(x => x.efek === 'bunga') ? .01 : 0);
-// Meriam Maksimal kapal: bawaan kapal + efek barang muatan (Kalung Perang Purba +1)
-const meriamMaks = () => kapalKini().meriam + ((st.perlengkapan || []).some(x => x.efek === 'meriam') ? 1 : 0);
+// Meriam Maksimal kapal (bawaan kapal)
+const meriamMaks = () => kapalKini().meriam + ((st.perlengkapan || []).some(x => x.efek === 'meriamPlus') ? 1 : 0);  // Cincin Perang Emerald +1
+// Diskon harga beli barang dagangan: Cincin Dagang 20% (selama berlaku), Segel Sultan 10% untuk cengkih dan pala
+const diskonBeli = id => { const p = st.perlengkapan || []; let k = 1; if (p.some(x => x.efek === 'diskonBeli' && st.week < x.sampai)) k *= .8; if ((id === 'cengkih' || id === 'pala') && p.some(x => x.efek === 'segel')) k *= .9; return k; };
+// Mahkota Retak: nyawa lambung +30% (lihat lambungMaks) dan isi ulang meriam 20% lebih cepat
+const punyaEfek = e => (st.perlengkapan || []).some(x => x.efek === e);
+// Kalung Perang Purba: tiap tembakan meriam pemain punya peluang 15% menembak 2 kali
+const tembakGanda = () => (st.perlengkapan || []).some(x => x.efek === 'tembakGanda');
 // Harga jual naik 20% selama Gelang Pangeran dibawa dan masih berlaku
 const bonusJual = () => (st.perlengkapan || []).some(x => x.efek === 'jual' && st.week < x.sampai) ? 1.2 : 1;
 const jumlahMeriam = () => Math.max(0, Math.min(meriamMaks(), st.meriam ?? MERIAM_AWAL));

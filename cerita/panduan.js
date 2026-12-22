@@ -22,7 +22,7 @@ function sasaranPanduan() {
     if (cam[2] < 1900) return null;  // tunggu peta selesai zoom out
     const h = hits.querySelector(`[data-id="${port}"]`); return h ? [h, 'bawah'] : null;
   };
-  if (c.status === 'tawar') return menuju('gresik', () => gov ? [$('govTerima'), 'bawah'] : keBangunan('Rumah Gubernur'));
+  if (c.status === 'tawar') return psrBuka || tgsBuka || lainTerbuka() ? null : menuju('gresik', () => gov ? [$('govTerima'), 'bawah'] : keBangunan('Rumah Gubernur'));
   // Tugas sudah diterima: buka menu TUGAS sekali
   if (tgsBuka) { if (c.beras) c.panduanTugas2 = true; else c.panduanTugas = true; return null; }
   if (!c.panduanTugas) return inPort ? (gov ? [$('govPergi'), 'bawah'] : menuTugas()) : null;

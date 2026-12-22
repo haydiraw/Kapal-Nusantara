@@ -1,4 +1,4 @@
-.label-bgn{pointer-events:none}
+.label-bgn{pointer-events:none}.label-bgn path{transition:fill .15s}.label-bgn.sorot path{fill:#ffd977}
 .port{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease}.port.show{opacity:1;pointer-events:auto}.port svg{width:100%;height:100%;display:block}.port .bangunan{cursor:pointer;transition:filter .2s}.port .bangunan:hover{filter:brightness(1.08) drop-shadow(0 0 10px #fff6d8)}.tip{z-index:3}
 .port .panel-svg{position:absolute;left:0;top:0;height:100%;width:auto;aspect-ratio:360/1080;filter:drop-shadow(6px 0 10px #0007)}
 .menu-btn{cursor:pointer}.menu-btn:hover,.menu-btn:focus-visible{filter:brightness(1.1) drop-shadow(0 0 6px #fff3c4);outline:none}
@@ -15,7 +15,7 @@
 .psr.cara{align-items:flex-start;padding-top:9cqw}
 .psr .kertas{width:100%;max-width:62cqw;padding:1.6cqw 2.4cqw 2cqw;position:relative}
 .psr .judul{text-align:center;margin-bottom:1cqw}
-.tbl{width:72%;border-collapse:collapse;font-size:1.5cqw}
+.tbl{width:100%;border-collapse:collapse;font-size:1.5cqw}
 .tbl th{font-weight:normal;font-size:1.35cqw;padding:.3cqw .8cqw;border-bottom:.3cqw double #3e2a12}
 .tbl th:first-child{text-align:left}
 .tbl td{padding:.35cqw .8cqw;border-bottom:.12cqw solid #3e2a12;border-right:.12cqw solid #3e2a12;height:2.9cqw}
@@ -108,3 +108,6 @@
 .bnk #bnkPergi{font-size:1.5cqw;padding:.4cqw 2.4cqw;min-height:0}
 .bnk .pesan{font-size:1.3cqw;color:#8b2e1a;min-height:1.8cqw;margin:0}
 .bnk .bawah{gap:.9cqw}.bnk .kol{gap:.9cqw}
+
+/* Pasar tampilan utama: angka rata kanan dengan kepala kolomnya */
+#psrHead th:not(:first-child){text-align:right}

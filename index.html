@@ -29,7 +29,7 @@
 <div class="tip" id="tip"></div>
 <div class="waktu" id="waktu"></div>
 <div class="ctl">
-<button id="musik" title="Musik gamelan">Musik: Nyala</button><button id="s1">Kecepatan 1×</button><button id="hist">History</button><button id="kePort">Ke Pelabuhan</button><button class="kembali" id="kembaliPeta">Buka Peta</button>
+<button id="musik" title="Musik gamelan">Musik: Nyala</button><button id="s1">Kecepatan 1×</button><button id="hist">Riwayat</button><button id="kePort">Ke Pelabuhan</button><button class="kembali" id="kembaliPeta">Buka Peta</button>
 </div>
 <div class="port" id="port"></div>
 <div class="psr" id="psr" role="dialog" aria-modal="true" aria-labelledby="psrNama">
@@ -126,7 +126,7 @@
 </div>
 <div class="gov byd" id="byd" role="dialog" aria-modal="true" aria-labelledby="bydNama">
   <div class="kertas atas">
-    <div class="bingkai" aria-hidden="true"></div>
+    <div class="bingkai" id="bydPotret" aria-hidden="true"></div>
     <div class="isi"><div style="text-align:center"><span class="namapita" id="bydNama"></span></div>
       <p class="ucap" id="bydUcap"></p></div>
   </div>
@@ -140,7 +140,7 @@
 </div>
 <div class="gov bnk" id="bnk" role="dialog" aria-modal="true" aria-labelledby="bnkNama">
   <div class="kertas atas">
-    <div class="bingkai" aria-hidden="true"></div>
+    <div class="bingkai" id="bnkPotret" aria-hidden="true"></div>
     <div class="isi"><div style="text-align:center"><span class="namapita" id="bnkNama"></span></div>
       <p class="ucap" id="bnkUcap"></p>
       <div class="angka">
@@ -212,34 +212,20 @@
 <text x="960" y="236" text-anchor="middle" font-size="108" font-weight="bold" font-style="italic" letter-spacing="3" fill="#c2361f" stroke="#4e1408" stroke-width="5" paint-order="stroke">Kapal Nusantara</text>
 </g>
 </svg>
-<div class="versi">Versi 0.2.1</div>
-<div class="label" id="mnuJudul" hidden>Save Game</div>
+<div class="versi">Versi 1.2.0</div>
+<div class="label" id="mnuJudul" hidden>Simpan Permainan</div>
 <div class="papan" id="mnuPapan"><div class="isi">
   <div id="mnuAwal" style="display:contents" hidden>
     <button class="gulung" id="awlStory">Story Mode</button>
     <button class="gulung" id="awlBebas">Mode Bebas</button>
-    <button class="gulung" id="awlMuat">Load Game</button>
-    <button class="gulung" id="awlPengaturan">Setting</button>
-    <button class="gulung" id="awlCredit">Credit</button>
+    <button class="gulung" id="awlMuat">Muat Permainan</button>
+    <button class="gulung" id="awlPengaturan">Pengaturan</button>
+    <button class="gulung" id="awlCredit">Pembuat</button>
   </div>
   <div id="mnuKarakter" style="display:contents" hidden>
     <p class="pilih-judul">Pilih karakter</p>
     <div class="karakter">
-      <button class="kartu" id="krkHasyim" aria-label="Hasyim, anak Gubernur Gresik"><svg class="potret" viewBox="0 0 160 180" aria-hidden="true">
-<rect width="160" height="180" fill="#3d6f9e"/><path d="M0 150 Q40 140 80 148 T160 144 V180 H0Z" fill="#2c5478"/>
-<path d="M30 180 Q34 132 80 128 Q126 132 130 180Z" fill="#2b1d0e"/><path d="M62 132 L80 160 L98 132" fill="#efe3c2" stroke="#2b1d0e" stroke-width="2"/>
-<path d="M66 131 L80 152 L94 131" fill="none" stroke="#d4a845" stroke-width="3"/>
-<rect x="70" y="112" width="20" height="22" rx="6" fill="#b57a4e"/>
-<ellipse cx="80" cy="88" rx="30" ry="34" fill="#c68a5a"/>
-<path d="M48 82 Q50 46 80 44 Q110 46 112 82 Q100 70 80 70 Q60 70 48 82Z" fill="#5a3418"/>
-<path d="M47 84 Q46 52 80 48 Q114 52 113 84 L106 78 Q98 64 80 64 Q62 64 54 78Z" fill="#7a4a22" stroke="#2b1d0e" stroke-width="2"/>
-<path d="M56 64 Q80 56 104 64 M52 74 Q80 64 108 74" fill="none" stroke="#d4a845" stroke-width="2" stroke-dasharray="4 3"/>
-<path d="M108 76 Q122 80 118 92 Q112 86 106 86Z" fill="#7a4a22" stroke="#2b1d0e" stroke-width="2"/>
-<ellipse cx="68" cy="90" rx="3.2" ry="3.6" fill="#2b1d0e"/><ellipse cx="92" cy="90" rx="3.2" ry="3.6" fill="#2b1d0e"/>
-<path d="M62 82 Q68 79 74 82 M86 82 Q92 79 98 82" fill="none" stroke="#3a220e" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M78 96 Q80 102 83 100" fill="none" stroke="#8a5a34" stroke-width="2" stroke-linecap="round"/>
-<path d="M70 108 Q80 115 90 108" fill="none" stroke="#6b3a1e" stroke-width="2.6" stroke-linecap="round"/>
-</svg><b>Hasyim</b><small>Anak Gubernur Gresik</small></button>
+      <button class="kartu" id="krkHasyim" aria-label="Hasyim, anak Gubernur Gresik"><svg class="potret" viewBox="0 0 160 180" aria-hidden="true"></svg><b>Hasyim</b><small>Anak Gubernur Gresik</small></button>
       <button class="kartu" id="krkMisteri" disabled aria-label="Karakter kedua, masih dalam pengembangan"><svg class="potret" viewBox="0 0 160 180" aria-hidden="true">
 <rect width="160" height="180" fill="#5d6b78"/><path d="M30 180 Q34 132 80 128 Q126 132 130 180Z" fill="#3b4652"/>
 <ellipse cx="80" cy="88" rx="30" ry="34" fill="#3b4652"/>
@@ -257,8 +243,8 @@
   </div>
   <div id="mnuUtama" style="display:contents">
     <button class="gulung" id="mnuLanjut">Lanjutkan</button>
-    <button class="gulung" id="mnuSimpan">Save Game</button>
-    <button class="gulung" id="mnuMuat">Load Game</button>
+    <button class="gulung" id="mnuSimpan">Simpan Permainan</button>
+    <button class="gulung" id="mnuMuat">Muat Permainan</button>
     <button class="gulung tampilan" title="Ganti tampilan layar">Tampilan: Windowed</button>
     <button class="gulung" id="mnuKeluar">Kembali ke Menu Utama</button>
   </div>
@@ -268,14 +254,17 @@
     <button class="gulung" id="mnuKembali">Kembali</button>
   </div>
 </div></div>
-<div class="yk" id="cr" role="dialog" aria-modal="true" aria-labelledby="crJudul"><div class="kertas"><div class="judul"><span class="namapita" id="crJudul">Credit</span></div><p id="crTeks">Pembuat Game ini: Gusti Kanjeng Hawya<br>YAHAHAHA!</p><div class="tmbl"><button class="gulung" id="crOk">Tutup</button></div></div></div>
+<div class="yk" id="cr" role="dialog" aria-modal="true" aria-labelledby="crJudul"><div class="kertas"><div class="judul"><span class="namapita" id="crJudul">Pembuat</span></div><p id="crTeks">Pembuat Game ini: Gusti Kanjeng Hawya<br>YAHAHAHA!</p><div class="tmbl"><button class="gulung" id="crOk">Tutup</button></div></div></div>
 <div class="yk" id="yk" role="alertdialog" aria-modal="true" aria-labelledby="ykTeks"><div class="kertas"><p id="ykTeks">Yakin menyimpanya disini ?</p><div class="tmbl"><button class="gulung" id="ykYa">yahaha</button><button class="gulung" id="ykTidak">tidak ya</button></div></div></div>
 </div>
 <div class="psr dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgNama" aria-describedby="dlgTeks">
   <div class="kertas">
-    <div class="judul"><span class="namapita" id="dlgNama"></span></div>
-    <p class="dlg-teks" id="dlgTeks" aria-live="polite"></p>
-    <div class="tmbl"><small id="dlgSisa"></small><button class="gulung" id="dlgLanjut">Lanjut</button></div>
+    <div class="dlg-potret" id="dlgPotret" aria-hidden="true" hidden></div>
+    <div class="dlg-kanan">
+      <div class="judul"><span class="namapita" id="dlgNama"></span></div>
+      <p class="dlg-teks" id="dlgTeks" aria-live="polite"></p>
+      <div class="tmbl"><small id="dlgSisa"></small><span class="dua-tmbl"><button class="gulung lewati" id="dlgLewati" title="Lewati percakapan ini">Lewati</button><button class="gulung" id="dlgLanjut">Lanjut</button></span></div>
+    </div>
   </div>
 </div>
 <div class="psr lbh" id="lbh" role="alertdialog" aria-modal="true" aria-labelledby="lbhJudul" aria-describedby="lbhIsi">
@@ -334,7 +323,7 @@
 <div class="tarung" id="tarung" role="dialog" aria-modal="true" aria-label="Pertempuran melawan bajak laut"><svg id="trgSvg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="gov" id="gov" role="dialog" aria-modal="true" aria-labelledby="govNama">
   <div class="kertas atas">
-    <div class="bingkai" aria-hidden="true"></div>
+    <div class="bingkai" id="govPotret" aria-hidden="true"></div>
     <div><span class="namapita" id="govNama"></span>
       <p class="ucap" id="govUcap"></p>
       <div id="govMisi"><p class="lbl">Tugas:</p><p class="merah" id="govTugas"></p>
@@ -370,6 +359,7 @@
 <script src="gambar/ikon-barang.js"></script>
 <script src="gambar/karakter.js"></script>
 <script src="umum/inti.js"></script>
+<script src="umum/efek-suara.js"></script>
 <script src="umum/suara.js"></script>
 <script src="peta/peta.js"></script>
 <script src="pelabuhan/pelabuhan.js"></script>
@@ -382,7 +372,9 @@
 <script src="umum/tekstur.js"></script>
 <script src="menu-utama/menu-utama.js"></script>
 <script src="menu-utama/menu-game.js"></script>
+<script src="cerita/naskah.js"></script>
 <script src="cerita/cerita.js"></script>
+<script src="cerita/tahap-lanjut.js"></script>
 <script src="cerita/panduan.js"></script>
 <script src="mulai.js"></script>
 </body></html>

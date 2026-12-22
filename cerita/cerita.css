@@ -1,6 +1,14 @@
 /* Story Mode: pop up dialog cerita dan pelabuhan terkunci di peta */
 .psr.dlg{z-index:8;align-items:flex-start;padding-top:5cqw}
-.dlg .kertas{max-width:52cqw;display:flex;flex-direction:column;gap:.6cqw}
+.dlg .kertas{max-width:52cqw;display:flex;gap:1.8cqw;align-items:center}
+.dlg.berpotret .kertas{max-width:62cqw}
+.dlg .dlg-kanan{flex:1;display:flex;flex-direction:column;gap:.6cqw}
+.dlg.berpotret .judul{text-align:left}
+.dlg .dlg-potret{flex:none;width:14cqw;height:15.75cqw;border:.5cqw solid #6b4a26;border-radius:.8cqw;box-shadow:0 0 0 .2cqw #d4a73a,0 .4cqw 1cqw #0006;overflow:hidden;background:#2e1f12}
+.dlg .dlg-potret[hidden],.dlg [hidden]{display:none}
+.dlg .dlg-potret svg{width:100%;height:100%;aspect-ratio:auto;display:block}
+.dlg .dua-tmbl{display:flex;gap:1cqw}
+.dlg .tmbl .gulung.lewati{width:9cqw;background:linear-gradient(#efe3c2,#d9c593);font-weight:normal}
 .dlg .dlg-teks{font-size:1.75cqw;line-height:1.55;margin:.2cqw 0 .6cqw;min-height:5.5cqw}
 .dlg .dlg-teks.narasi{font-style:italic;color:#4a3519}
 .dlg .tmbl{display:flex;justify-content:space-between;align-items:center}
@@ -11,8 +19,8 @@
 .hit.kunci{cursor:not-allowed}
 /* Rumah Gubernur di Story Mode: lebih ringkas agar muat di layar */
 .gov.cerita{padding-top:1.5cqw;padding-bottom:1.5cqw;gap:1cqw}
-.gov.cerita .atas{grid-template-columns:14cqw 1fr;gap:1.6cqw;padding:1.4cqw 2.2cqw}
-.gov.cerita .bingkai{width:14cqw;height:18cqw}
+.gov.cerita .atas{grid-template-columns:15.5cqw 1fr;gap:2.2cqw;padding:1.4cqw 2.2cqw}
+.gov.cerita .bingkai{width:15cqw;height:18.5cqw}
 .gov.cerita .ucap{font-size:1.35cqw;margin-bottom:.8cqw}
 .gov.cerita .lbl{font-size:1.2cqw}
 .gov.cerita .merah{font-size:1.6cqw;margin-bottom:.5cqw}
@@ -41,3 +49,29 @@
 @keyframes panahKanan{0%,100%{transform:rotate(-90deg) translateY(0)}50%{transform:rotate(-90deg) translateY(25%)}}
 @keyframes panahKiri{0%,100%{transform:rotate(90deg) translateY(0)}50%{transform:rotate(90deg) translateY(25%)}}
 @media (prefers-reduced-motion:reduce){.panah-panduan svg{animation:none}}
+.dlg .dlg-teks{white-space:pre-line}
+/* HP dan layar kecil: teks lebih besar, tombol lebih mudah ditekan */
+@container (max-width:900px){
+  .ctl button{min-height:36px;padding:0 14px;font-size:13px}
+  .waktu{font-size:11px}
+  .dlg .dlg-teks{font-size:2.3cqw;line-height:1.4}
+  .dlg .namapita{font-size:2.2cqw;padding:.3cqw 1.6cqw}
+  .dlg .tmbl .gulung,.dlg .tmbl .gulung.lewati{width:auto;min-width:13cqw;min-height:36px;font-size:2cqw}
+  .dlg .tmbl small{font-size:1.7cqw}
+  .psr.dlg{padding-top:2.5cqw}.dlg.berpotret .kertas{max-width:72cqw}
+  .psr .kertas{max-width:76cqw}.dlg .kertas{max-width:66cqw}
+  .gov .ucap,.gov.cerita .ucap{font-size:1.9cqw;margin-bottom:.6cqw}
+  .gov .lbl,.gov.cerita .lbl{font-size:1.6cqw}.gov .merah,.gov.cerita .merah{font-size:2cqw}
+  .gov .bawah .gulung,.gov.cerita .bawah .gulung{min-height:34px;font-size:1.9cqw}
+  .gov.cerita .bawah{flex-direction:row;justify-content:center;gap:2cqw;max-width:66cqw}
+  #psr .tbl{font-size:1.9cqw}#psr .tbl th{font-size:1.6cqw}#psr .tbl td{height:3.3cqw}
+  #psr .tbl tr.kunci{display:none}
+  #psr .panah,#psr .maks,#psr .jml{height:3.2cqw}#psr .panah{width:4.6cqw}
+  #psr .tmb{flex-direction:row;width:auto;gap:1cqw}#psr .tmb .gulung{min-height:36px;min-width:10cqw;font-size:1.9cqw}
+  #psr .bwh{gap:1.6cqw;justify-content:space-between}#psr .muat{width:28cqw}
+  #psr .kanan{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}#psr .kanan .total{width:100%;text-align:right}#psr .kanan .gulung{min-height:34px;font-size:1.7cqw}
+  .byd .bawah{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw 1.6cqw;padding:1.4cqw 2.4cqw;max-width:62cqw}.byd .bawah .gulung,.byd .bawah .gulung.kecil{width:100%;margin:0}.byd .bawah .pesan{grid-column:1/-1;order:9;text-align:center}
+  .psr .pesan{font-size:1.6cqw;min-height:2cqw;margin:.3cqw 0 0}
+  .mnu .papan{width:42cqw;top:36.5cqw}.mnu .gulung{min-height:32px;font-size:2cqw;padding:.2cqw 1cqw}.mnu .isi{gap:.7cqw;padding:1.2cqw 2cqw}
+  .mnu .slot{font-size:1.7cqw}
+}

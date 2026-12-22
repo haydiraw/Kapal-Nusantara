@@ -1,7 +1,9 @@
 // Rumah Gubernur: tugas.
 st.tugas = st.tugas || [];
 const gov = $('gov');
+const pasangPotretGov = () => { $('govPotret').innerHTML = svgPotret('Gubernur ' + byId[st.port].nama); };  // tiap pelabuhan punya gubernurnya sendiri
 function openGov() {
+  pasangPotretGov();
   if (st.mode === 'cerita' && st.cerita) return ceritaGov();
   gov.classList.remove('cerita');
   const p = byId[st.port], t = TUGAS[st.port];

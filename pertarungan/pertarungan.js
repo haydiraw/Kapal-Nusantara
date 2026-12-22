@@ -23,18 +23,16 @@ function hadangBajak(lanjut) {
   };
   requestAnimationFrame(anim);
   $('status').innerHTML = '<b>Bajak laut menghadang!</b>';
-  const mulai = () => bukaTarung(() => { g.remove(); lanjut(); });
+  // Dialog cerita sebelum bertarung (seru) dan setelah menang (usai), kalau ada di naskah
+  const mulai = () => bukaTarung(() => { g.remove(); const usai = ambilUsaiTarung(); if (usai) dialog(usai, lanjut); else lanjut(); });
   const seru = pesanHadangCerita();
-  setTimeout(() => seru ? dialog([[st.nama, seru]], mulai) : mulai(), 1900);
+  setTimeout(() => seru ? dialog(seru, mulai) : mulai(), 1900);
 }
 
 // Gambar kapal untuk pertempuran (dari GAMBAR_KAPAL); bajak laut berlayar hitam.
 function gambarKapalTarung(ukuran, jenis, bajak) {
-  let s = GAMBAR_KAPAL.gbr[ukuran] + (jenis && GAMBAR_KAPAL.hias[jenis] ? GAMBAR_KAPAL.hias[jenis][ukuran] : '');
-  s = s.replace(/<path[^>]*#4aa0d4[^>]*\/>/g, ''); // buang ombak gambar
-  if (bajak) s = s.replace(/#f4e9c8/g, '#2a2a31').replace(/#e2cf9c/g, '#1b1b21').replace(/#c9a76a/g, '#34343c')
-    .replace(/#f4f0e6|#c0392b|#2c5aa0/g, '#111').replace(/#9a6a35/g, '#5a3a1c').replace(/#d9a928/g, '#8a6a2a');
-  return s;
+  const s = (bajak ? GAMBAR_KAPAL.bajak : GAMBAR_KAPAL.gbr)[ukuran];
+  return s.replace(/<path[^>]*#4aa0d4[^>]*\/>/g, ''); // buang ombak gambar
 }
 
 const IKON_MERIAM = warna => `<path d="M8 50 L22 30 L46 30 L54 50Z" fill="${warna[1]}" stroke="${warna[2]}" stroke-width="2" stroke-linejoin="round"/>
@@ -52,18 +50,20 @@ function bukaTarung(selesai) {
   const kh = KHUSUS[kp.jenis], ukP = UKURAN.findIndex(u => u.nama === kp.nama);
   const hpP = lambungMaks(kp), hpNow = hpKini();
   // Kekuatan bajak laut naik seiring waktu berlayar
-  const n = jumlahBajakCerita() || 1;  // sekali berlayar hanya bertemu 1 kapal bajak laut (ukurannya tetap naik seiring waktu)
-  const POS = { 1: [[760, 800]], 2: [[540, 800], [1010, 775]], 3: [[430, 805], [790, 770], [1110, 800]], 4: [[300, 805], [570, 770], [840, 805], [1100, 775]] }[n];
+  const ar = armadaCerita();
+  const n = ar ? ar.length : jumlahBajakCerita() || 1;  // sekali berlayar hanya bertemu 1 kapal bajak laut (ukurannya tetap naik seiring waktu)
+  const POS = { 1: [[760, 800]], 2: [[540, 800], [1010, 775]], 3: [[430, 805], [790, 770], [1110, 800]], 4: [[300, 805], [570, 770], [840, 805], [1100, 775]], 5: [[210, 805], [440, 770], [670, 805], [900, 772], [1130, 800]] }[n];
+  const skala = n >= 5 ? .82 : n === 4 ? .92 : 1;
   const musuh = POS.map(([x, y], i) => {
     const ukC = ukuranBajakCerita();
-    const uk = ukC !== null ? ukC : bulan >= 12 && Math.random() < .15 ? 2 : bulan >= 6 && Math.random() < .3 ? 1 : 0;
+    const uk = ar ? ar[i] : ukC !== null ? ukC : bulan >= 12 && Math.random() < .15 ? 2 : bulan >= 6 && Math.random() < .3 ? 1 : 0;
     const max = NYAWA_MUSUH[uk];
-    return { i, x, y, uk, s: [.72, .8, .88][uk], hp: max, max, jeda: rnd(1, 2.5), selang: [2.7, 2.4, 2.1][uk], dmg: [[3, 5], [4, 7], [6, 9]][uk], hidup: true, tenggelam: 0, fase: rnd(0, 6) };
+    return { i, x, y, uk, s: [.72, .8, .88][uk] * skala, hp: max, max, jeda: rnd(1, 2.5), selang: [2.7, 2.4, 2.1][uk], dmg: [[3, 5], [4, 7], [6, 9]][uk], hidup: true, tenggelam: 0, fase: rnd(0, 6) };
   });
   T = {
-    selesai, musuh, target: null, kaburJeda: JEDA_KABUR, kena: rnd(...(kenaPemainCerita() || KENA_PEMAIN)), kenaMusuh: rnd(KENA_MUSUH[0], KENA_MUSUH[1]), mulai: false, habis: false, tFire: 0, waktu: 0, last: 0, efek: [], peluru: [],
+    selesai, musuh, target: null, kaburJeda: JEDA_KABUR, kena: Math.min(1, rnd(...(kenaPemainCerita() || KENA_PEMAIN)) * (punyaEfek('gelangPerang') ? 1.25 : 1)), kenaMusuh: rnd(KENA_MUSUH[0], KENA_MUSUH[1]) * (punyaEfek('kainLusuh') && Math.random() < .5 ? .9 : 1), mulai: false, habis: false, tFire: 0, waktu: 0, last: 0, efek: [], peluru: [],
     p: { x: 1440, y: 965, s: 1.25, uk: ukP, hp: hpNow, max: hpP, tenggelam: 0, dmg: [[4, 7], [5, 8], [6, 10]][ukP],
-      meriam: Array.from({ length: jumlahMeriam() }, () => 1), rusak: new Set(), reload: kp.serang * .3 }
+      meriam: Array.from({ length: jumlahMeriam() }, () => 1), rusak: new Set(), reload: kp.serang * .3 / (punyaEfek('mahkota') ? 1.2 : 1) }
   };
   bangunTarung(kp);
   if (!T.p.meriam.length) pesanTarung('Bajak laut menghadang kapal Anda!', 'Kapal Anda tidak punya meriam. Anda hanya bisa mencoba kabur.');
@@ -182,6 +182,7 @@ function angka(x, y, teks, warna) {
 // Tembakan meriam: bola meriam terbang melengkung dari penembak ke sasaran
 function tembak(dari, ke, kena, dmg, sasaran, rBola) {
   kilat(dari[0], dari[1]); asap(dari[0], dari[1], .8);
+  efekSuara('meriam', sasaran === 'p' ? .38 : .5, dari[0] / 960 - 1);  // tembakan musuh sedikit lebih pelan
   const meleset = kena ? [0, 0] : [rnd(-1, 1) > 0 ? rnd(60, 120) : rnd(-120, -60), rnd(30, 60)];
   const akhir = [ke[0] + meleset[0], ke[1] + meleset[1]];
   T.peluru.push({ dari, akhir, t: 0, dur: .8, kena, dmg, sasaran, r: rBola, el: tmk('circle', { r: rBola[0], fill: '#22201e', stroke: '#000', 'stroke-width': 1.5 }, $('trgEfek')) });
@@ -225,7 +226,9 @@ function loopTarung(now) {
   if (T.mulai && !T.habis && T.target !== null && T.musuh[T.target].hidup) {
     T.tFire -= dt;
     const i = p.meriam.findIndex((v, j) => v >= 1 && !p.rusak.has(j));
-    if (T.tFire <= 0 && i >= 0) { p.meriam[i] = 0; T.tFire = .45; const m = T.musuh[T.target]; tembak(moncongPemain(), titikMusuh(m), Math.random() < T.kena, KERUSAKAN, m.i, [9, 5]); }
+    if (T.tFire <= 0 && i >= 0) { p.meriam[i] = 0; T.tFire = .45; const m = T.musuh[T.target]; tembak(moncongPemain(), titikMusuh(m), Math.random() < T.kena, KERUSAKAN, m.i, [9, 5]);
+      // Kalung Perang Purba: peluang 15% menembak 2 kali
+      if (tembakGanda() && Math.random() < .15) setTimeout(() => { if (T && !T.habis && m.hidup) tembak(moncongPemain(), titikMusuh(m), Math.random() < T.kena, KERUSAKAN, m.i, [9, 5]); }, 280); }
   }
   // Peluru
   T.peluru = T.peluru.filter(b => {
@@ -236,6 +239,7 @@ function loopTarung(now) {
     b.el.remove();
     if (b.sasaran === 'p') {
       if (b.kena && !T.habis) {
+        efekSuara('kena', .75, b.akhir[0] / 960 - 1);
         p.hp -= b.dmg; ledakan(b.akhir[0], b.akhir[1], 1.1); angka(b.akhir[0], b.akhir[1] - 30, '-' + b.dmg, '#ff5a3c');
         // Peluang satu meriam kita rusak: diberi tanda silang dan tidak bisa menembak lagi
         const utuh = p.meriam.map((_, j) => j).filter(j => !p.rusak.has(j));
@@ -246,7 +250,7 @@ function loopTarung(now) {
       } else cipratan(b.akhir[0], T.p.y + 10, 1.1);
     } else {
       const m = T.musuh[b.sasaran];
-      if (b.kena && m.hidup) { m.hp -= b.dmg; ledakan(b.akhir[0], b.akhir[1], .7); angka(b.akhir[0], b.akhir[1] - 20, '-' + b.dmg, '#ffd34a'); if (m.hp <= 0) musuhTenggelam(m); }
+      if (b.kena && m.hidup) { efekSuara('kena', .55, b.akhir[0] / 960 - 1); m.hp -= b.dmg; ledakan(b.akhir[0], b.akhir[1], .7); angka(b.akhir[0], b.akhir[1] - 20, '-' + b.dmg, '#ffd34a'); if (m.hp <= 0) musuhTenggelam(m); }
       else cipratan(b.akhir[0], m.y + 6, .7);
     }
     renderNyawa(); cekAkhir();
@@ -291,7 +295,7 @@ function cekAkhir() {
   if (T.habis) return;
   const f = n => n.toLocaleString('id-ID');
   if (!T.musuh.some(m => m.hidup)) {
-    T.habis = 'menang';
+    T.habis = 'menang'; musikTarung.henti(); musikMomen.putar('menang');
     // Rampasan per kapal bajak laut, sesuai ukurannya; dijumlah untuk semua kapal
     const RAMPAS = [[150, 450], [1500, 5000], [6500, 30000]];
     const rampas = T.musuh.reduce((a, m) => a + Math.round(rnd(RAMPAS[m.uk][0], RAMPAS[m.uk][1])), 0);
@@ -299,7 +303,7 @@ function cekAkhir() {
     pesanTarung('Kemenangan!', `Anda merampas ${f(rampas)} koin dari kapal bajak laut.` + r);
     selesaiTarung();
   } else if (T.p.hp <= 0) {
-    T.habis = 'kalah';
+    T.habis = 'kalah'; musikTarung.henti(); musikMomen.putar('kalah');
     const uang = Math.floor(st.uang * .3); st.uang -= uang;
     for (const id of Object.keys(st.muatan)) { st.muatan[id] = Math.ceil(st.muatan[id] / 2); }
     st.hp = Math.max(1, Math.ceil(T.p.max * .25)); const r = simpanRusak(); save();
@@ -313,8 +317,9 @@ function selesaiTarung() {
   setTimeout(() => { const b = $('trgLanjut'); if (b) { b.style.display = ''; b.focus(); } }, 900);
 }
 function tutupTarung() {
-  if (!T || !T.habis) return;
-  musikTarung.henti();
+  if (!T || !T.habis || T.ditutup) return;
+  T.ditutup = true;  // klik ganda tidak menutup dua kali
+  musikTarung.henti(); musikMomen.henti();
   const selesai = T.selesai;
   trg.classList.remove('tampak');
   setTimeout(() => { trg.classList.remove('open'); T = null; trgSvg.innerHTML = ''; render(); selesai(); }, 500);

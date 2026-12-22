@@ -29,7 +29,7 @@ const UCAP_BENGKEL = ['Lambung kokoh dan layar kuat, itulah keahlian kami. Ada y
 // Tiga ukuran kapal, masing-masing punya varian Barang (+20% muatan) dan Lambung (+20% kekuatan lambung).
 const UKURAN = [
   { nama: 'Kapal Kecil', lambung: 50, meriam: 5, serang: 15, muatan: 60, min: 12000, max: 15000, skala: .72 },
-  { nama: 'Kapal Sedang', lambung: 120, meriam: 8, serang: 12, muatan: 200, min: 80000, max: 100000, skala: .86 },
+  { nama: 'Kapal Sedang', lambung: 120, meriam: 10, serang: 12, muatan: 200, min: 80000, max: 100000, skala: .86 },
   { nama: 'Kapal Besar', lambung: 300, meriam: 15, serang: 8, muatan: 600, min: 500000, max: 700000, skala: 1 }
 ];
 // Kemampuan khusus per jenis. Bengkel hanya menampilkan nama; detailnya ada di menu KAPAL.
@@ -66,7 +66,9 @@ const BUKA_BEBAS = { kemiri: 2, lada: 4, kayumanis: 6, cengkih: 9, pala: 10 };
 const PORT_CENGKIH = ['pasai', 'banten', 'banjarmasin', 'ternate', 'banda', 'malaka'];
 const PORT_JUAL = {
   cengkih: PORT_CENGKIH,
-  pala: PORTS.map(p => p.id).filter(id => !PORT_CENGKIH.includes(id))
+  pala: PORTS.map(p => p.id).filter(id => !PORT_CENGKIH.includes(id) || id === 'banda')  // Banda pusat pala, juga menjual cengkih
 };
+// Bandar yang menerima barang dari kapal (hanya bisa dijual, tidak bisa dibeli di sana). Dibutuhkan Tahap 8 Misi 1.
+const PORT_TERIMA = { pala: ['malaka'] };
 const KHAS = { pasai: 'lada', banten: 'lada', ternate: 'cengkih', banda: 'pala', barus: 'kayumanis', timor: 'kemiri' };
 const BARANG_HAPUS = ['kapur', 'besi', 'cendana', 'porselen'];

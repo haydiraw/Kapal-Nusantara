@@ -1,7 +1,7 @@
 // Layar Pelabuhan: panel menu kiri, nama bangunan, masuk pelabuhan, kelebihan muatan, tombol Buka Peta.
 function panelSVG(nama, uang, bank) {
   // Potret karakter Story Mode di dalam bingkai oval
-  const gp = st.mode === 'cerita' && typeof POTRET_KARAKTER !== 'undefined' && POTRET_KARAKTER[st.karakter];
+  const gp = st.mode === 'cerita' && potretTokoh(st.karakter);
   const potret = gp ? `<clipPath id="pn-potret"><ellipse cx="180" cy="300" rx="110" ry="148"/></clipPath><g clip-path="url(#pn-potret)"><svg x="40" y="146" width="280" height="315" viewBox="0 0 160 180" preserveAspectRatio="xMidYMid slice">${gp}</svg></g>` : '';
   const f = n => n.toLocaleString('id-ID');
   const planks = [0, 1, 2, 3, 4].map(i => `<rect x="${i * 72}" y="0" width="72" height="1080" fill="url(#pn-kayu)" stroke="#2b1a0b" stroke-width="2"/>
@@ -59,22 +59,24 @@ function panelSVG(nama, uang, bank) {
     <path d="M52 604 H312" stroke="#3e2a12" stroke-width="1.6"/><path d="M52 604 q-10 -6 -14 2 M312 604 q10 -6 14 2" fill="none" stroke="#3e2a12" stroke-width="1.4"/>
   </g>
   ${menu}
-  <g class="menu-btn" data-menu="utama" tabindex="0" role="button" aria-label="Buka menu permainan"><rect x="70" y="996" width="220" height="70" rx="10" fill="#fff" fill-opacity="0"/>
-  <text x="180" y="1048" text-anchor="middle" font-size="54" font-weight="bold" letter-spacing="4" fill="#3b6fb0" stroke="#10223a" stroke-width="3" paint-order="stroke">MENU</text></g>
+  <g class="menu-btn" data-menu="utama" tabindex="0" role="button" aria-label="Buka menu permainan"><path d="M58 988 H302 Q318 988 312 1006 Q306 1022 318 1032 Q320 1056 302 1056 H58 Q40 1056 46 1038 Q52 1022 40 1012 Q40 988 58 988Z" fill="url(#pn-gulung)" stroke="#2b1a0b" stroke-width="3.4"/>
+  <path d="M62 997 H298" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M84 1010h30M84 1022h30M84 1034h30" stroke="#2b1d0e" stroke-width="5" stroke-linecap="round"/>
+  <text x="204" y="1036" text-anchor="middle" font-size="40" font-weight="bold" letter-spacing="4" fill="#2b1d0e">MENU</text></g>
 </svg>`;
 }
 
 const portEl = $('port');
-portEl.addEventListener('pointerleave', () => { if (!SENTUH) portEl.querySelectorAll('.label-bgn').forEach(l => { l.style.opacity = 0; }); });
+portEl.addEventListener('pointerleave', () => portEl.querySelectorAll('.label-bgn.sorot').forEach(l => l.classList.remove('sorot')));
 portEl.addEventListener('pointermove', e => {
   const b = e.target.closest('.bangunan');
-  if (!SENTUH) portEl.querySelectorAll('.label-bgn').forEach(l => { l.style.opacity = b && b._label === l && inPort ? 1 : 0; });
+  portEl.querySelectorAll('.label-bgn').forEach(l => l.classList.toggle('sorot', !!b && b._label === l && inPort));
   if (!b || !inPort || b._label) { tip.style.display = 'none'; return; }
   const r = stage.getBoundingClientRect();
   tip.textContent = b.dataset.nama; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top - 8) + 'px'; tip.style.display = 'block';
 });
 
-// Nama bangunan ditampilkan di atas bangunannya: tetap terlihat di layar sentuh, dan muncul saat kursor diarahkan di desktop
+// Nama bangunan selalu tampil di atas bangunannya (sejak 1.2.0)
 const SENTUH = matchMedia('(hover: none), (pointer: coarse)').matches;
 function labelBangunan(port) {
   for (const g of port.querySelectorAll('.bangunan')) {
@@ -88,11 +90,11 @@ function labelBangunan(port) {
     const pt = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
     const ujung = [pt(b.x, b.y), pt(b.x + b.width, b.y), pt(b.x, b.y + b.height), pt(b.x + b.width, b.y + b.height)];
     const x0 = Math.min(...ujung.map(q => q.x)), x1 = Math.max(...ujung.map(q => q.x)), y0 = Math.min(...ujung.map(q => q.y));
-    const t = document.createElementNS(NS, 'text');
-    t.setAttribute('class', 'label-bgn'); t.setAttribute('x', (x0 + x1) / 2); t.setAttribute('y', y0 - 12);
-    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '36'); t.setAttribute('font-weight', 'bold');
-    t.setAttribute('fill', '#2b1d0e'); t.setAttribute('stroke', '#efe3c2'); t.setAttribute('stroke-width', '9'); t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke-linejoin', 'round');
-    t.textContent = g.dataset.nama; if (!SENTUH) t.style.opacity = 0; t.style.transition = 'opacity .15s'; g._label = t; root.appendChild(t);
+    // Papan nama kertas: selalu tampil, di laptop maupun HP, dan ikut menyala saat bangunannya disorot
+    const fs = SENTUH ? 38 : 30, lb = g.dataset.nama.length * fs * .56 + 40, cx = (x0 + x1) / 2, cy = y0 - fs * .75;
+    const t = mk('g', { class: 'label-bgn', transform: `translate(${cx.toFixed(1)} ${cy.toFixed(1)})` });
+    t.innerHTML = `<path d="M${-lb / 2} ${-fs * .72}H${lb / 2}L${lb / 2 - 9} 0L${lb / 2} ${fs * .72}H${-lb / 2}L${-lb / 2 + 9} 0Z" fill="#f4e6bd" stroke="#3e2a12" stroke-width="2.6" stroke-linejoin="round"/><text y="${fs * .34}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="#2b1d0e"></text>`;
+    t.lastChild.textContent = g.dataset.nama; g._label = t; root.appendChild(t);
   }
 }
 function enterPort() {
