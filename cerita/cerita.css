@@ -74,4 +74,7 @@
   .psr .pesan{font-size:1.6cqw;min-height:2cqw;margin:.3cqw 0 0}
   .mnu .papan{width:42cqw;top:36.5cqw}.mnu .gulung{min-height:32px;font-size:2cqw;padding:.2cqw 1cqw}.mnu .isi{gap:.7cqw;padding:1.2cqw 2cqw}
   .mnu .slot{font-size:1.7cqw}
+  .mnu .papan.pilihan{width:86cqw;top:18.6cqw;padding:.7cqw}.mnu .papan.pilihan .isi{gap:.4cqw;padding:.5cqw 1.5cqw .8cqw}.mnu .krk-kartu svg{height:6.4cqw}
+  .mnu .krk{grid-template-columns:12cqw 1fr;gap:1.4cqw}.mnu .krk-kartu b{font-size:1.8cqw}.mnu .krk-kisah{grid-template-columns:12cqw 1fr;gap:.6cqw 1.4cqw;padding:.8cqw 1.1cqw}.mnu .krk-foto{height:12cqw}
+  .mnu .krk-gelar{font-size:1.7cqw;margin:0 0 .3cqw}.mnu .krk-desk{font-size:1.8cqw;line-height:1.32}.mnu .krk-data{gap:.2cqw 1.6cqw}.mnu .krk-data dt{font-size:1.6cqw;min-width:8.4cqw}.mnu .krk-data dd{font-size:1.65cqw}.mnu .krk-ingat{font-size:1.6cqw}
 }

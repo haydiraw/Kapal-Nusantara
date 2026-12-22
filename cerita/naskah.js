@@ -839,3 +839,12 @@ const NASKAH = {
     }
   }
 };
+
+// Layar pilih karakter Story Mode. siap: false = belum bisa dimainkan.
+const PILIH_KARAKTER = [
+  { id: 'Hasyim', nama: 'Hasyim', gelar: 'Anak Gubernur Gresik', siap: true,
+    desk: 'Hasyim bosan dengan kehidupan istana dan ingin hidup di laut. Setahun lalu kakaknya, Ilyas, hilang bersama kapal Sekar Laut. Semua orang bilang karena badai, tetapi Hasyim ingin tahu yang sebenarnya.',
+    data: [['Asal', 'Gresik'], ['Modal awal', '1.500 koin'], ['Kapal', 'Kapal Kecil, 4 meriam'], ['Tujuan', 'Menjadi Saudagar Nusantara']] },
+  { id: 'misteri', nama: '???', gelar: 'Dalam pengembangan', siap: false,
+    desk: 'Kisah karakter ini masih ditulis. Nantikan di pembaruan berikutnya.', data: [] }
+];

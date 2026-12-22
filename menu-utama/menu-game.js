@@ -6,13 +6,13 @@ const bacaSlot = n => { try { const d = JSON.parse(localStorage.getItem(slotKey(
 function mnuTampil(m) {
   tutupCara(); mnuMode = m; timpa = 0; $('cr').classList.remove('open'); $('yk').classList.remove('open'); ykSlot = 0;
   const daftar = m === 'simpan' || m === 'muat';
-  $('mnuAwal').hidden = m !== 'awal'; $('mnuSetting').hidden = m !== 'setting'; $('mnuKarakter').hidden = m !== 'karakter'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar);
+  $('mnuAwal').hidden = m !== 'awal'; $('mnuSetting').hidden = m !== 'setting'; $('mnuKarakter').hidden = m !== 'karakter'; $('mnuUtama').hidden = m !== 'utama'; $('mnuSlot').hidden = !daftar; $('mnuJudul').hidden = !daftar; $('mnuPapan').classList.toggle('lebar', daftar); $('mnuPapan').classList.toggle('pilihan', m === 'karakter');
   mnu.classList.toggle('awal', mnuAsal === 'awal');
   $('mnuPesan').textContent = '';
   if (m === 'utama') { $('mnuLanjut').focus(); return; }
-  if (m === 'awal') { $('awlBebas').focus(); return; }
+  if (m === 'awal') { const ada = adaPermainan(); $('awlLanjut').disabled = !ada; $('awlLanjut').title = ada ? '' : 'Belum ada permainan yang berjalan'; $(ada ? 'awlLanjut' : 'awlStory').focus(); return; }
   if (m === 'setting') { $('awlSetting').focus(); return; }
-  if (m === 'karakter') { $('krkHasyim').focus(); return; }
+  if (m === 'karakter') { pilihKarakter(krkPilihan); $('krkDaftar').querySelector('.pilih').focus(); return; }
   $('mnuJudul').textContent = m === 'simpan' ? 'Simpan Permainan' : 'Muat Permainan';
   daftarSlot();
   const b = $('mnuDaftar').querySelector('button:not(:disabled)'); (b || $('mnuKembali')).focus();

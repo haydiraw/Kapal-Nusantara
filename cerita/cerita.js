@@ -450,9 +450,21 @@ function mulaiCerita(nama) {
   save(); closeMenu(); masukPortLangsung(); perbaruiKunci();
   setTimeout(() => dialog(NASKAH[1].pembuka, () => { st.cerita.panduanMulai = true; save(); }), 900);
 }
-// Story Mode: pilih karakter dulu (Hasyim; karakter kedua masih dalam pengembangan)
-$('krkHasyim').querySelector('svg').innerHTML = potretTokoh('Hasyim');
+// Story Mode: pilih karakter dulu; deskripsinya tampil saat dipilih (teksnya di naskah.js, PILIH_KARAKTER)
+const POTRET_MISTERI = '<rect width="160" height="180" fill="#5d6b78"/><path d="M30 180 Q34 132 80 128 Q126 132 130 180Z" fill="#3b4652"/><ellipse cx="80" cy="88" rx="30" ry="34" fill="#3b4652"/><text x="80" y="106" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="56" fill="#efe3c2">?</text>';
+const fotoKarakter = k => k.siap ? svgPotret(k.nama) : `<svg viewBox="0 0 160 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${POTRET_MISTERI}</svg>`;
+let krkPilihan = PILIH_KARAKTER[0].id;
+$('krkDaftar').innerHTML = PILIH_KARAKTER.map(k => `<button class="krk-kartu${k.siap ? '' : ' kunci'}" data-krk="${k.id}" aria-label="${k.siap ? k.nama : 'Karakter kedua'}, ${k.gelar}">${fotoKarakter(k)}<b>${k.nama}</b></button>`).join('');
+function pilihKarakter(id) {
+  const k = PILIH_KARAKTER.find(x => x.id === id) || PILIH_KARAKTER[0]; krkPilihan = k.id;
+  for (const b of $('krkDaftar').children) { const ya = b.dataset.krk === k.id; b.classList.toggle('pilih', ya); b.setAttribute('aria-pressed', ya); }
+  $('krkFoto').innerHTML = fotoKarakter(k); $('krkNama').textContent = k.nama; $('krkGelar').textContent = k.gelar; $('krkDesk').textContent = k.desk;
+  $('krkData').innerHTML = k.data.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('krkMulai').disabled = !k.siap; $('krkMulai').textContent = k.siap ? 'Mulai Petualangan' : 'Belum Tersedia';
+  $('krkIngat').hidden = !(k.siap && adaPermainan());
+}
+$('krkDaftar').addEventListener('click', e => { const b = e.target.closest('[data-krk]'); if (b) pilihKarakter(b.dataset.krk); });
 $('awlStory').addEventListener('click', () => mnuTampil('karakter'));
 $('krkKembali').addEventListener('click', () => { mnuTampil('awal'); $('awlStory').focus(); });
-$('krkHasyim').addEventListener('click', () => { if (window.kapalMusikNyala) window.kapalMusikNyala(); mulaiCerita('Hasyim'); });
+$('krkMulai').addEventListener('click', () => { if (window.kapalMusikNyala) window.kapalMusikNyala(); mulaiCerita(krkPilihan); });
 perbaruiKunci();

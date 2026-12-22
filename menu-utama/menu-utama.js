@@ -2,8 +2,9 @@
 // Menu Utama (layar awal)
 {
   const g = GAMBAR_KAPAL;
-  $('mnuKpl1').innerHTML = g.gbr[2] + g.hias.Lambung[2];
-  $('mnuKpl2').innerHTML = g.gbr[1] + g.hias.Barang[1];
+  const polos = s => s.replace(/<path[^>]*#4aa0d4[^>]*\/>/g, '');  // ombak kecil dibuang, laut menu punya ombak sendiri
+  $('mnuKpl1').innerHTML = polos(g.gbr[2]);
+  $('mnuKpl2').innerHTML = polos(g.gbr[1]);
 }
 function keluarKePeta() {
   closeGov(); closePasar(); closeBank(); closeBengkel(); closeKapal(false); hideTip();
@@ -11,6 +12,8 @@ function keluarKePeta() {
   inPort = false; $('port').classList.remove('show'); stage.classList.remove('inport');
   view(FULL); render();
 }
+// Ada permainan yang bisa dilanjutkan? (simpanan otomatis dari permainan yang pernah dimulai)
+const adaPermainan = () => !!st.mode || st.week > 1 || (st.log || []).length > 0;
 function openAwal() { keluarKePeta(); mnuAsal = 'awal'; mnu.classList.add('open'); mnuTampil('awal'); }
 // Pop up Cara Bermain: hanya muncul sekali di awal permainan baru
 const caraEl = $('cara');
@@ -54,4 +57,14 @@ $('awlSetting').addEventListener('click', () => {
   tampilSetting();
 });
 $('awlBebas').addEventListener('click', () => { if (window.kapalMusikNyala) window.kapalMusikNyala(); mulaiBaru(); });
+// Lanjutkan: kembali ke permainan terakhir (simpanan otomatis), sama seperti Lanjutkan di menu game
+$('awlLanjut').addEventListener('click', () => {
+  if (!adaPermainan()) return;
+  closeMenu(); masukPortLangsung();
+  if (ceritaAktif()) {
+    perbaruiKunci();
+    // game ditutup saat narasi pembuka: putar lagi supaya panduan pemula tetap muncul
+    if (st.cerita.panduanMulai === false) setTimeout(() => dialog(NASKAH[1].pembuka, () => { st.cerita.panduanMulai = true; save(); }), 900);
+  }
+});
 $('awlMuat').addEventListener('click', () => mnuTampil('muat'));
